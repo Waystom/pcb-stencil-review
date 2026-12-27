@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+.env*
+.idea/
+.vscode/
+.DS_Store
+# Keep local designs, manufacturing files and review reports out of Git.
+local/
+out/
+*.eprj*
+*.epcb*
+*.esch*
+*.zip
+*.[gG][tT][pP]
+*.gbr
+*.enet
+*.csv
+*.log
