@@ -13,3 +13,5 @@
 清单内的 `paste` 指向相对路径。可选 `pads` 包含位号 `ref`、焊盘号 `pin`、中心坐标 `x` 与 `y`。用 `anchors` 记录至少两个对应基准点，键为基准点名称。基准只能平移，不要用移动过的器件当作基准。模拟制作稿沿用旧版焊盘表。
 
 [对应断言](../tests/test_examples.py) · [运行命令](../README.md)
+
+需要对偏离焊盘中心的小窗归组时，可提供矩形铜焊盘的 `width`、`height`（mm）和可选的 `angle`（绕中心逆时针角度）。清单的 `outline` 可指向同目录或子目录的单闭合 `.GKO`。非矩形焊盘请勿将其外接框当成铜面。[真实导出清单](../stencil_review/fixtures/coupon-B.json)

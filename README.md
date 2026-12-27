@@ -1,76 +1,107 @@
 # PCB 改版钢网开口复核助手
 
-**先看这次设计改了什么，再看上次工厂改了什么。** 输入同一单板的新旧版本，生成按元件位号和焊盘号定位的顶层锡膏开口差异清单。若附带旧版钢网制作稿，单独比较它与旧设计，避免把工厂的历史调整误算成本次改版。
+改了一版 PCB，哪些钢网开口需要重新确认？如果上次工厂调过开口，这次有没有碰到同一处？
 
-![合成样板的开口叠图，五项设计变化与两项历史制作调整分开呈现](docs/preview.svg)
+在本机选取两个版本的嘉立创 EDA 专业版工程，或直接比较 Gerber。工具将顶层锡膏差异定位到位号和焊盘号。提供旧钢网制作稿后，**本次改版**与**历史制作**各有一份清单，涉及同一旧版开口的条目可以互相跳转。
 
-Python 3.10+ · [Apache-2.0](LICENSE) · 本地运行 · [验收记录和限制](docs/validation.md)
+[下载离线演示 HTML](https://raw.githubusercontent.com/Waystom/pcb-stencil-review/main/docs/demo.html) · [独立测试板](hardware/README.md) · [实测记录与边界](docs/validation.md) · [Apache-2.0](LICENSE)
 
-## 用一分钟试跑
+![真实 EDA 导出叠图，A 到 B 包含分窗、缩小、两处移动、删除和新增](docs/preview.svg)
 
-以下命令适用于 Linux 和 macOS。Windows 可用 `py -m venv .venv` 建立环境，在 PowerShell 中执行 `.venv\Scripts\Activate.ps1` 激活。自带样例只需要 Python 环境，无需安装 EDA 或申请模型密钥。
+## 不安装软件，先复核一处开口
 
-```sh
+下载并用浏览器打开 [docs/demo.html](docs/demo.html)。如果 GitHub 显示源码，请选 **Download raw file**。这个单文件包含图形、清单和复核功能，无需运行服务。输入来自自建测试板，旧制作稿是模拟数据。
+
+1. 点 **U1.11**。旧版整窗变成四窗。逐层切换，核对开口总面积从 31.2257 降至 22.8025 mm²，减少 26.975%。
+2. 点 **历史调整**。同一个焊盘在模拟制作稿中只缩小了 16.703%。点 **本次改动** 回到四窗，两个百分比都以旧设计为基准。
+3. 填写复核备注，标为已复核。选择 **导出报告** 可保存带勾选状态和备注的离线 HTML、CSV 清单或完整 JSON。分享前请检查报告中的文件名、几何数据和备注。
+
+## 用图形界面导入自己的设计
+
+需要 Python 3.10 或更新版本。Linux 和 macOS 可在终端执行以下命令。
+
+~~~sh
 git clone https://github.com/Waystom/pcb-stencil-review.git
 cd pcb-stencil-review
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-stencil-review examples/base.json examples/rev-b.json --history examples/factory-demo.json --out out/demo
-```
+stencil-review-ui
+~~~
 
-双击 `out/demo/review.html`。浏览器在本地显示叠图，橙色虚线是旧设计，绿色实线是对比版本，灰色是未变开口。点击 **R1.1** 查看局部叠图，确认 X 增加 0.65 mm、Y 减少 1.2 mm。切换到 **历史制作** 查看模拟制作稿中 C1.2 和 U1.9 的缩小量。按 Esc 或点击“查看全板”返回总览。
+Windows 可在项目目录使用 PowerShell 创建环境并直接调用环境内的命令。
 
-同目录的 `review.json` 提供机器可读结果。已有同名报告时程序拒绝覆盖，重跑请更换 `--out` 路径。
+~~~powershell
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install .
+.venv\Scripts\stencil-review-ui.exe
+~~~
 
-## 四个可复现实例
+工作台只监听本机回环地址，浏览器自动打开。Linux 和 macOS 安装后也可运行 `./启动工作台.sh`。可选 `--port 18765 --no-browser` 指定端口并关闭自动打开。关闭服务按 Ctrl+C。
 
-| 场景 | 运行命令 | 预期结果 |
+- **选择工程目录**。先保存两个版本，启动[嘉立创 EDA 专业版客户端](https://lceda.cn/page/download)，使用离线或半离线模式。分别选择直接包含 `.eprj3`、`pcb/` 和相应 `sch/` 的可信目录，例如 `hardware/A` 和 `hardware/B`。路径不在环境变量中时加 `--eda "/path/to/lceda-pro"`。本机验证平台为 Linux x64，专业版 4.1.140。
+- **选择或拖入文件**。每版单独选一个 Gerber ZIP，或一起选 `.GTP`、板框 `.GKO` 和可选的 JSON 焊盘清单。例如选中 `stencil_review/fixtures/coupon-A` 对应的三份文件。图形界面限制单文件 16 MiB、总计 45 MiB、每版 256 个文件。
+- **确认基准**。用共同板框或定位点求平移。没有基准时须核实同方向、同原点后再勾选确认。基准冲突会终止比较。手动确认不能覆盖冲突。
+- **查看与记录**。滚轮缩放、拖动画布、点击开口定位。按 ↑ ↓ 切换条目，按 Esc 查看全板。可按位号、差异类型、未复核和历史关联筛选。切换对照组保留记录。重新导入、切换示例或刷新前请先导出。
+
+## 用测试板验证
+
+[Stencil Coupon](hardware/README.md) 是从空白工程建立的 38.10 × 25.40 mm 无源印刷测试板。板框右上角切角提供方向线索。下图为 B 版编辑器画布，红色是铜焊盘。上面的叠图展示单独导出的锡膏层。
+
+![B 版 PCB 画布，左侧无源器件模拟焊盘，中间散热焊盘，右侧异形测试位](docs/coupon-B.png)
+
+| 工作台示例 | 输入 | 手工设定与实测结果 |
 | --- | --- | --- |
-| 仅重排光圈编号与绘制顺序 | `stencil-review examples/base.json examples/renumbered.json --out out/same` | 30 个开口不变，0 项差异 |
-| 改版时原点也变了 | `stencil-review examples/base.json examples/rev-b.json --out out/revision` | 平移 (−10, −5) mm 后，2 处移动、1 处改形、1 处删除、1 处新增 |
-| 定位点矛盾 | `stencil-review examples/base.json examples/conflict.json --out out/conflict` | 两个基准点的偏移相差 0.1 mm，退出码 2，不生成报告 |
-| 历史制作稿 | `stencil-review examples/base.json examples/rev-b.json --history examples/factory-demo.json --out out/history` | 本次设计 5 项，历史制作 2 项，分别统计 |
+| 独立测试板 | A → B | 21 → 24 个开口，16 个不变，归并为 6 项差异。另列模拟制作稿 2 项 |
+| 仅改丝印 | A → S | 21 个开口全部相同 |
+| 合窗验证 | B → A | U1.11 四窗合成一窗，R1 两个焊盘位移反向 |
+| 异形开口（合成） | geometry-A → geometry-B | 6 → 9 个开口，5 项差异。等面积旋转六边形报改形，圆形闪绘改写为圆弧整圆保持不变 |
 
-数据为项目自建的合成测试样例。[查看逐项标注和输入格式](examples/README.md)
+有嘉立创 EDA 客户端时运行 `python tools/verify_boards.py`，可从三套公开工程重新导出，复核板框、焊盘、开口、手工标注及工程文件是否保持原样。不使用 EDA 时也可复现所有内置示例。
 
-## 对比自己的板子
+## 命令行与自动验收
 
-### 嘉立创 EDA 专业版工程
+~~~sh
+# 直接对比两个已保存的工程
+stencil-review hardware/A/Stencil-Coupon-A.eprj3 hardware/B/Stencil-Coupon-B.eprj3 --out out/eda
 
-先保存两个版本，保留各自的 `.eprj3` 文件和同级的 `pcb/`、`sch/` 目录。启动[嘉立创 EDA 专业版桌面客户端](https://lceda.cn/page/download)，使用半离线或离线模式。已在 Linux x64 的 4.1.140 版验证。
+# 同一组工程的公开导出文件，附带模拟制作稿
+stencil-review stencil_review/fixtures/coupon-A.json stencil_review/fixtures/coupon-B.json --history stencil_review/fixtures/simulated-factory.json --out out/demo
 
-```sh
-stencil-review old/board.eprj3 new/board.eprj3 --out out/board
-```
-
-如果系统找不到 `lceda-pro`，加上 `--eda "/path/to/lceda-pro"`。工具通过 CLI 查询可写工程目录，在临时副本中打开唯一一张 PCB，等待工程树和画布就绪，读取元件焊盘中心并在内存中导出 Gerber。每个副本使用单独的离线会话，结束后关闭并清理副本。它读取磁盘上已保存的版本，不读取编辑器中尚未保存的改动。
-
-### 已导出的 Gerber
-
-```sh
+# 其他可接受的输入
 stencil-review old.zip new.zip --out out/zip
 stencil-review old.GTP new.GTP --same-origin --out out/paste
-```
+~~~
 
-- ZIP 需包含唯一的 `.GTP`，可带一个闭合直线板框 `.GKO`。两侧板框平移后须完全重合。
-- 裸 `.GTP` 缺少定位基准，只有确认同原点、同方向时才加 `--same-origin`。它不能绕过已发现的基准冲突。缺少焊盘表时，程序无法可靠识别移动，会把未配对开口列为新增或删除并标注待核。
-- 已有位号、焊盘中心和基准点时，可按 [base.json](examples/base.json) 编写毫米单位清单。使用 `--history` 附加旧版制作稿。制作稿缺少焊盘表时，使用旧设计的焊盘坐标核对归属。
-- 退出码 0 表示复核完成。加 `--fail-on-change` 后，本次设计有差异返回 1，只有历史制作差异仍返回 0。输入、基准或导出失败返回 2。
+命令行生成 `review.html` 和 `review.json`。已有同名报告时停止写入。退出码 0 表示复核完成，指定 `--fail-on-change` 后本次设计有差异返回 1，输入或导出失败返回 2。历史调整单独统计。
 
-## 使用边界
+### 四个可复现实例
 
-首版处理单板顶层、同方向平移和受支持的正片 Gerber。对称板框无法单独证明方向正确。遇到圆弧轮廓、复杂宏、负片或多板工程等不支持的输入会停止并提示人工复核。程序不会认定实物钢网可以复用，也不会把未提供的历史制作差异计为零。请仅使用可信工程，分享报告前检查其中的文件名、位号和几何数据。
+以下为独立的[合成回归样例与清单格式](examples/README.md)。
 
-## 开发与验证
+| 用例 | 命令 | 预期 |
+| --- | --- | --- |
+| 光圈重编号、绘制倒序 | `stencil-review examples/base.json examples/renumbered.json --out out/same` | 30 个开口不变 |
+| 原点偏移 | `stencil-review examples/base.json examples/rev-b.json --out out/revision` | 平移 (−10, −5) mm 后定位 5 项差异 |
+| 定位冲突 | `stencil-review examples/base.json examples/conflict.json --out out/conflict` | 偏移矛盾 0.1 mm，退出码 2，停止出报告 |
+| 历史制作 | `stencil-review examples/base.json examples/rev-b.json --history examples/factory-demo.json --out out/history` | 5 项改版，另列 2 项历史调整 |
 
-```sh
+## 适用范围
+
+- 已保存的单 PCB、顶层锡膏、同向平移。ZIP 须有唯一 `.GTP`，可含唯一 `.GKO`。支持毫米正片、局部清除、常见光圈宏、圆弧和单闭合板框。尚未支持镜像、自动旋转、拼板、底层及完整 Gerber 指令集。[具体解析范围与计算方法](docs/validation.md#判定方法与限制)
+- 没有焊盘表时，几何比较仍可用。无法可靠配对的移动会显示成待核的新增和删除。缺少制作稿时只比较设计。对称板框不能单独证明方向正确。
+- 所有演示在软件中完成，未打样、加工钢网或实测印刷。**开口面积不等于实际锡膏转移量**。钢网能否复用请结合工艺要求人工确认。
+
+## 开发
+
+~~~sh
 python -m pip install -e ".[dev]"
 python -m pytest -q
-ruff check stencil_review tests
-ruff format --check stencil_review tests
-```
+ruff check stencil_review tests tools
+ruff format --check stencil_review tests tools
+python tools/build_demo.py
+~~~
 
-接下来计划补齐独立的嘉立创 EDA 单板测试工程、圆弧板框和多开口焊盘案例。欢迎通过 [Issues](https://github.com/Waystom/pcb-stencil-review/issues) 提供可公开的最小反例，请移除客户信息和订单资料。
+`tools/build_demo.py` 从公开样例生成说明图和离线演示。欢迎在 [Issues](https://github.com/Waystom/pcb-stencil-review/issues) 提交已脱敏的最小反例。
 
 [嘉立创 EDA 工具生态赛道](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · #嘉立创EDA AI生态热身赛
