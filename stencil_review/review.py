@@ -133,17 +133,15 @@ def _annotate(shapes, pads):
     identities = Counter((p.ref, p.pin) for p in pads)
     openings = []
     for shape in shapes:
-        hits = centers.query(shape, predicate="covers")
-        # A split thermal pad has no paste over its centre. Trust an explicit
-        # copper rectangle only when it fully contains the window.
-        if not len(hits):
-            hits = surfaces.query(shape, predicate="covered_by")
+        # A split thermal pad can have no paste over its centre. Trust only
+        # explicit copper rectangles, and never ignore contrary centre evidence.
+        hits = set(centers.query(shape, predicate="covers"))
+        reason = "覆盖多个焊盘中心" if len(hits) > 1 else "符合多个焊盘范围"
+        hits.update(surfaces.query(shape, predicate="covered_by"))
         if len(hits) != 1:
-            openings.append(
-                Opening(shape, None, "覆盖多个焊盘中心" if len(hits) else "未覆盖焊盘中心")
-            )
+            openings.append(Opening(shape, None, reason if hits else "未覆盖焊盘中心"))
             continue
-        p = pads[hits[0]]
+        p = pads[hits.pop()]
         key = (p.ref, p.pin)
         if not all(key) or identities[key] != 1:
             openings.append(Opening(shape, None, "位号或焊盘号缺失或重复"))
@@ -185,19 +183,27 @@ def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Revi
     changes = []
     # Physical equality takes priority over component renumbering.
     index = _groups(after, right, lambda o: o.center)
+    common = defaultdict(list)
     for i, a in enumerate(before):
         for j in index[a.center]:
             if j in right and a.geometry.equals(after[j].geometry):
                 left.remove(i)
                 right.remove(j)
+                if a.key is not None and a.key == after[j].key:
+                    common[a.key].append((i, j))
                 break
     unchanged = len(before) - len(left)
-    # Once one or more windows share a pad, compare all its remaining
-    # regions as one physical change. The raw opening lists stay intact.
+    # Use the full window set on each affected pad for area and window counts.
+    # Physically unchanged members stay in the unchanged count. Do not pull in
+    # equal shapes that changed pad ID when components were renumbered.
     lkeys = _groups(before, left, lambda o: o.key)
     rkeys = _groups(after, right, lambda o: o.key)
-    for key in sorted(lkeys.keys() & rkeys.keys()):
-        i, j = lkeys[key], rkeys[key]
+    for key in sorted(lkeys.keys() | rkeys.keys()):
+        matched = common.get(key, ())
+        i = sorted(lkeys[key] + [a for a, _ in matched])
+        j = sorted(rkeys[key] + [b for _, b in matched])
+        if not i or not j:
+            continue
         if max(len(i), len(j)) < 2:
             continue
         old_members = tuple(before[k] for k in i)

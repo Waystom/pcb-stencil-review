@@ -85,3 +85,28 @@ def test_rotation_and_alignment_of_copper_rectangle():
     )
     c = compare(a, b)
     assert c.before[0].key == c.after[0].key == ("R", "1")
+
+
+def test_changing_only_part_of_a_window_set_uses_whole_pad_area():
+    def windows(xs):
+        return Board(
+            "U", [box(x - 0.5, 0, x + 0.5, 1) for x in xs], [Pad("U1", "7", (0, 0.5), (9, 2))]
+        )
+
+    a, b = windows([-3, -1, 1, 3]), windows([-3, 1, 3])
+    diff = compare(a, b, same_origin=True)
+    assert diff.unchanged == 3
+    (item,) = section(diff, a, b)["changes"]
+    assert item["kind"] == "repartitioned"
+    assert item["before_ids"] == [0, 1, 2, 3] and item["after_ids"] == [0, 1, 2]
+    assert item["area_percent"] == -25
+    (item,) = compare(b, a, same_origin=True).changes
+    assert item.kind == "repartitioned" and len(item.after_members) == 4
+
+
+def test_center_and_rectangle_conflict_needs_review():
+    b = Board(
+        "U", [box(-0.5, -0.5, 0.5, 0.5)], [Pad("U1", "1", (0, 0)), Pad("U1", "2", (2, 0), (6, 2))]
+    )
+    (o,) = compare(b, b, same_origin=True).before
+    assert o.key is None and "多个" in o.reason
