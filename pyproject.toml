@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcb-stencil-review"
-version = "0.1.0"
+version = "0.2.0"
 description = "PCB 改版钢网开口复核助手"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -24,7 +24,8 @@ line-length = 100
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-stencil_review = ["*.js", "*.html", "fixtures/*.GTP", "fixtures/*.GKO", "fixtures/*.json"]
+stencil_review = ["*.js", "*.html", "*.css", "fixtures/*.GTP", "fixtures/*.GKO", "fixtures/*.json"]
 
 [project.scripts]
 stencil-review = "stencil_review.__main__:main"
+stencil-review-ui = "stencil_review.ui:main"

@@ -1,295 +1,123 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-app="__LOCAL_MODE__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>钢网开口复核 · Top Paste</title>
-<style>
-:root{color-scheme:light;--ink:#172e35;--muted:#526c75;--line:#dce5e5;--green:#006b58;--soft:#e0f5ed;--old:#ffaf6e;--new:#51e1ca;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
-*{box-sizing:border-box}
-body{background:#f3f6f5;color:var(--ink);margin:0;font:14px/1.55 system-ui,"PingFang SC","Microsoft Yahei",sans-serif}
-button,select{font:inherit;color:inherit;cursor:pointer}
-button{border:0;background:none;padding:0}
-button:focus-visible,select:focus-visible{outline:3px solid #d4923a;outline-offset:2px}
-[hidden]{display:none!important}
-h1,h2,p{margin:0}
-header{border-bottom:1px solid var(--line);background:white}
-.wrap{width:min(1360px,94%);margin:0 auto}
-.bar,.brand,.summary,.tools,.files,.top,.legend,.stat,nav,.chips{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bar,.summary,.top,.tools{justify-content:space-between}
-.bar{padding:17px 0}
-.brand{font-size:18px;font-weight:750;letter-spacing:.4px}
-.brand svg{width:34px;height:34px}
-.mono,.num,.pad{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.mono{font-size:12px;color:var(--muted)}
-.summary{margin:24px 0 21px}
-nav{gap:4px;background:#e5eae8;padding:5px;border-radius:10px}
-nav button{display:flex;gap:10px;padding:9px 16px;border-radius:7px;align-items:center;font-weight:600;color:var(--muted)}
-nav button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 2px 5px #20382c16}
-nav b,.tag{border-radius:5px;background:#edf1f1;padding:0 7px}
-nav [aria-pressed=true] b{background:var(--soft)}
-.stat{gap:30px}
-.stat>div{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--muted)}
-.num{font-size:25px;line-height:1.3;font-weight:650;color:var(--ink)}
-.files{margin:0 0 12px;overflow-wrap:anywhere}
-.files strong{font-weight:650;font-size:16px}
-.files span{color:var(--muted)}
-.files .arrow{color:var(--green);font-size:20px}
-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(348px,1fr);gap:18px;align-items:start}
-.panel{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 4px #21342e04}
-.panel h2{font-size:16px}
-.board{background:#10252d;color:white;position:relative;border:1px solid #1a363c}
-.tools{padding:18px 20px;gap:9px}
-.legend{gap:16px;color:#cadae0;font-size:13px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:13px;height:10px;border-radius:2px;border:1.8px solid var(--new);background:#51e1ca36}
-.legend .old{border-color:var(--old);border-style:dashed;background:#ffaf6e22}
-.legend .same{background:#6b8188;border:0}
-#reset,.zoom{color:#dbefee;border:1px solid #416069;font-size:12px;padding:5px 10px;min-height:31px;border-radius:6px}
-#reset:hover,.zoom:hover{background:#28434b}
-#plot{display:block;width:100%;height:clamp(310px,43vh,520px);background-color:#10252d;background-image:radial-gradient(#30505a 0.9px,transparent 1px);background-size:16px 16px}
-path{fill-rule:evenodd;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-path.same{fill:#58747d;stroke:#91a7ab;stroke-width:.7}
-path.left{stroke:var(--old);stroke-width:2;fill:#ffaf6e35;stroke-dasharray:6 3}
-path.right{stroke:var(--new);stroke-width:2;fill:#51e1ca55}
-path[data-id]{cursor:pointer}
-path[data-id]:hover{stroke:white}
-#plot text{fill:#d7eff0;font-family:var(--mono);paint-order:stroke;stroke:#10252d;stroke-width:.09;pointer-events:none}
-.lower{padding:15px 20px;border-top:1px solid #26434c;color:#c3d5d9;font-size:12px;line-height:1.8}
-#basis{font-size:13px;color:#e0eded}
-.top{padding:18px 20px}
-select{background:#fff;border:1px solid var(--line);font-size:13px;border-radius:7px;padding:6px 10px;max-width:170px}
-#rows{max-height:clamp(270px,47vh,575px);overflow:auto}
-.row{border-top:1px solid var(--line);display:grid;width:100%;text-align:left;grid-template-columns:minmax(70px,1fr) auto 14px;align-items:center;gap:4px 12px;padding:14px 18px 14px 20px}
-.row:hover{background:#f5f9f8}
-.row[aria-pressed=true]{background:#e9f8f2;box-shadow:inset 4px 0 var(--green)}
-.row .pad{font-weight:650;overflow-wrap:anywhere;font-size:15px}
-.row small{grid-column:1/3;color:var(--muted);font-size:12px}
-.row .arrow{grid-row:1/3;grid-column:3;color:#57757b;font-size:22px}
-.tag{font-size:12px;padding:3px 8px;background:#f1eafa;color:#6e4291}
-.moved{background:#e4eefc;color:#204d94}.removed{background:#fcebe2;color:#9f4219}.added{background:var(--soft);color:var(--green)}
-#empty{padding:40px 22px;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
-.notes{padding:12px 20px;font-size:12px;color:var(--muted);background:#f9fbfa;border-top:1px solid var(--line)}
-.info{padding:18px 20px;margin-top:16px}
-.chips{justify-content:space-between;color:var(--muted);font-size:13px}
-.chips strong{color:var(--ink)}
-table{width:100%;font-size:13px;border-collapse:collapse;text-align:left;margin-top:10px}
-th,td{padding:8px 4px;border-top:1px solid var(--line);font-weight:400}
-th{color:var(--muted);font-size:12px}
-#manual{color:#8d3e11;font-size:13px;overflow-wrap:anywhere}
-footer{font-size:13px;color:var(--muted);padding:20px 0 32px}
-@media(max-width:860px){main{grid-template-columns:1fr}.summary{margin:16px 0}.stat{gap:18px}.num{font-size:20px}#plot{height:320px}.tools,.top,.info{padding:13px}.bar{padding:11px 0}.row{padding:12px 15px}.files strong{font-size:14px}.legend{gap:10px}.wrap{width:93%}nav button{padding:8px 12px}table{font-size:12px}.info{overflow-x:auto}}
-</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<title>钢网开口复核助手 · Stencil Review</title>
+<style>__STYLES__</style>
 </head>
 <body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3v.1"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="import" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 14v6h16v-6"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx=".5"/></symbol>
+ <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ </defs>
+</svg>
 <header>
-<div class="bar wrap">
-  <div class="brand">
-    <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#076451"/><path d="M8 9h8v7H8zM20 9h8v7h-8zM8 20h8v7H8z" fill="#b2f9dd"/><path d="M21 20h7v7h-7z" fill="none" stroke="#fff" stroke-width="2"/></svg>
-    钢网开口复核
+ <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+ <rect width="40" height="40" rx="10" fill="#066c5b"/>
+ <path d="M9 11h22v5h-5v-1H14v3h17v11H9v-5h5v1h12v-3H9z" fill="#edfff8"/>
+ <path d="M26 11h5v5h-5zM9 24h5v5H9z" fill="#76f0c4"/></svg>
+ <h1>钢网开口复核助手<span>STENCIL REVIEW</span></h1></div>
+ <div class="spacer"></div>
+ <span class="status" id="status">离线报告</span>
+ <button id="how" class="quiet" aria-label="使用说明"><svg><use href="#help"/></svg><span>使用说明</span></button>
+ <div class="dropdown">
+  <button id="save" aria-expanded="false"><svg><use href="#download"/></svg>导出<span>报告</span><svg class="down"><use href="#chevron"/></svg></button>
+  <div class="menu" id="formats" hidden>
+   <button data-format="html">离线报告 <b>HTML</b></button>
+   <button data-format="csv">复核清单 <b>CSV</b></button>
+   <button data-format="json">完整数据 <b>JSON</b></button>
   </div>
-  <span class="mono">TOP PASTE &nbsp; / &nbsp; 顶层锡膏 &nbsp; · &nbsp; mm</span>
-</div>
+ </div>
+ <button class="primary local" id="open"><svg><use href="#import"/></svg>导入文件</button>
 </header>
-<div class="wrap">
-  <noscript>请在启用 JavaScript 的浏览器中打开本地报告，或查看随附的 review.json。</noscript>
-  <div class="summary">
-    <nav aria-label="比较对象">
-      <button id="design">本次改版 <b></b></button>
-      <button id="history">历史制作 <b></b></button>
-    </nav>
-    <div class="stat">
-      <div>旧版开口 <b class="num" id="n0"></b></div>
-      <div><span id="target"></span>开口 <b class="num" id="n1"></b></div>
-      <div>不变 <b class="num" id="same"></b></div>
-    </div>
+<main>
+ <section class="context">
+  <div class="case">
+   <div class="filename" id="title"></div>
+   <select class="local" aria-label="切换示例" id="sample">
+     <option value="board">独立测试板</option><option value="silk">仅改丝印</option><option value="reverse">合窗验证</option>
+     <option value="custom" hidden>自选文件</option>
+   </select>
   </div>
-  <div class="files"><strong id="old"></strong><span class="arrow">→</span><strong id="new"></strong></div>
-  <main>
-    <div>
-      <section class="panel board">
-        <div class="tools">
-          <div class="legend">
-            <span><i class="old"></i>旧设计</span><span><i></i><span id="legend"></span></span><span><i class="same"></i>不变</span>
-          </div>
-          <button id="reset">查看全板</button>
-        </div>
-        <svg id="plot" role="img" aria-label="顶层开口叠图，橙色虚线表示旧版，绿色实线表示比较版"></svg>
-        <div class="lower"><div id="basis"></div><div id="explain"></div></div>
-      </section>
-      <section class="panel info" id="detail" hidden>
-        <div class="chips"><h2 id="focusTitle"></h2><span id="direction"></span></div>
-        <table>
-          <thead><tr><th>版本</th><th>中心 X, Y</th><th>外框宽 × 高</th><th>面积 mm²</th></tr></thead>
-          <tbody id="measure"></tbody>
-        </table>
-        <div id="manual"></div>
-      </section>
+  <div class="tabs">
+   <button id="design" aria-pressed="true">本次改版 <b></b></button>
+   <button id="history" aria-pressed="false">历史制作 <b></b></button>
+  </div>
+ </section>
+ <div class="workspace">
+  <section class="stage" aria-label="开口叠图">
+   <div class="bar">
+    <strong><svg><use href="#layers"/></svg>顶层锡膏</strong>
+    <div class="seg">
+     <button data-view="both" aria-pressed="true">叠加</button>
+     <button data-view="old" aria-pressed="false">旧版</button>
+     <button data-view="new" aria-pressed="false">新版</button>
     </div>
-    <section class="panel">
-      <div class="top">
-        <h2 id="count"></h2>
-        <select id="filter" aria-label="筛选差异"></select>
-      </div>
-      <div id="rows"></div>
-      <div id="empty" hidden></div>
-      <div class="notes" id="notes"></div>
-    </section>
-  </main>
-  <footer id="foot"></footer>
-</div>
+    <span class="spacer"></span>
+    <div class="tools">
+     <button aria-label="缩小" id="minus">−</button>
+     <button id="zoom" title="重置缩放">100%</button>
+     <button aria-label="放大" id="plus">+</button>
+    </div>
+    <button id="fitAll" title="查看全板 (Esc)" aria-label="查看全板"><svg><use href="#fit"/></svg></button>
+   </div>
+   <div class="viewport">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="顶层锡膏开口对比图"></svg>
+    <div class="legend">
+     <span data-side="old"><i></i>旧版</span><span data-side="new"><i></i><span id="second">新版</span></span><span><i></i>未变</span>
+    </div>
+    <div id="explain" hidden></div>
+    <div id="scale"></div>
+    <div class="axes" aria-hidden="true"><svg width="45" height="46" viewBox="0 0 45 46"><path d="M8 11v27h26m-4-3 4 3-4 3M5 16l3-5 3 5" stroke="currentColor" fill="none"/><text x="5" y="9">Y</text><text x="37" y="41">X</text></svg></div>
+   </div>
+   <div class="datum"><span id="basis"></span><span class="spacer"></span><span id="dimensions"></span></div>
+  </section>
+  <aside>
+   <div class="heading"><h2>差异清单</h2><span id="total"></span><div class="spacer"></div><span id="progress"></span></div>
+   <div class="track"><div id="fill"></div></div>
+   <div class="summary" id="numbers"></div>
+   <div class="filters">
+    <label><svg><use href="#magnify"/></svg><input id="query" type="search" aria-label="搜索位号或焊盘" placeholder="搜索位号或焊盘"></label>
+    <select id="kind" aria-label="筛选差异"></select>
+   </div>
+   <div id="rows"></div>
+   <div id="detail" hidden></div>
+   <div class="foot" id="foot">选择一项查看局部叠图与尺寸</div>
+  </aside>
+ </div>
+ <footer><span id="disclaimer">结果供工艺复核使用，钢网能否复用请由工艺人员确认。</span><span>滚轮缩放　拖动平移　↑ ↓ 切换　Esc 全板</span></footer>
+</main>
+<dialog id="guide">
+ <div class="heading"><h2>如何复核钢网开口</h2><span class="spacer"></span><button class="quiet dismiss" aria-label="关闭说明"><svg><use href="#close"/></svg></button></div>
+ <p class="local">导入同一单板已保存的两个版本。可附上旧钢网制作稿，单独核对工厂对旧设计做过的调整。内置示例使用自建测试板和模拟制作稿。</p>
+ <h3>01　核对方向和基准</h3><p>仅比较顶层锡膏。先确认两版同向、没有镜像或拼板。板框及定位点只能校正平移。无基准时须自行核实坐标原点。</p>
+ <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
+ <h3>03　保留复核记录</h3><p>导出文件包含所有结果及勾选状态。切换样例、重新导入或刷新会清空当前改动。未提供焊盘或归属不唯一时请人工核实。零差异仅表示本次输入的开口一致。</p>
+ <button class="primary dismiss">知道了</button>
+</dialog>
+<dialog id="upload" class="local">
+ <form id="sources">
+  <div class="heading"><h2>导入复核文件</h2><span class="spacer"></span><button type="button" class="quiet dismiss" aria-label="关闭导入"><svg><use href="#close"/></svg></button></div>
+  <p>每版可选一个 Gerber ZIP，或一起选择 .GTP、.GKO 板框和可选的 JSON 焊盘清单。嘉立创 EDA 专业版用户可选择含 .eprj3 与 pcb 子目录的可信工程目录。</p>
+  <div id="slots"></div>
+  <label class="confirm"><input type="checkbox" id="origin">缺少共同基准时，我已核实各版本同向、同原点</label>
+  <p class="error" id="error" role="alert" hidden></p>
+  <div class="actions"><small>仅在本机处理 · 总计 ≤ 45 MiB</small><span class="spacer"></span><button type="submit" class="primary" id="run">开始复核</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
 <script type="application/json" id="data">__REPORT_JSON__</script>
-<script>
-"use strict"
-const data = JSON.parse(document.getElementById("data").textContent)
-const el = id => document.getElementById(id)
-const text = (id, value) => { el(id).textContent = value }
-const number = n => String(+n.toFixed(7))
-const signed = n => (n > 0 ? "+" : "") + number(n)
-const offset = xy => "ΔX " + signed(xy[0]) + "   ΔY " + signed(xy[1]) + " mm"
-const size = item => {
-  const [x,y,u,v] = item.bounds
-  return number(u-x) + " × " + number(v-y)
-}
-const add = (parent, tag, value, css="") => {
-  const node = document.createElement(tag)
-  node.className = css
-  node.textContent = value
-  parent.append(node)
-  return node
-}
-const svg = (name, attrs) => {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", name)
-  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v)
-  el("plot").append(node)
-  return node
-}
-let view, target, selected
-function sides(c) {
-  return [c.old_group ?? view.before[c.before],c.new_group ?? view.after[c.after]]
-}
-function area(items) {
-  const bounds = [Infinity, Infinity, -Infinity, -Infinity]
-  if (!items.length) return [0,0,5,5]
-  for (const {bounds:b} of items) {
-    for(let i=0;i<4;i++) bounds[i] = i<2 ? Math.min(bounds[i],b[i]) : Math.max(bounds[i],b[i])
-  }
-  const [x,y,u,v] = bounds
-  const gap = Math.max(u-x, v-y) * (selected === null ? .105 : .55)
-  return [x-gap,-v-gap,u-x+gap*2,v-y+gap*2]
-}
-function draw() {
-  const plot = el("plot")
-  plot.replaceChildren()
-  const c = view.changes[selected]
-  const box = area(c ? sides(c).filter(Boolean) : view.before.concat(view.after))
-  plot.setAttribute("viewBox", box.join(" "))
-  const oldIds = new Map(), newIds = new Map()
-  view.changes.forEach((row,i)=>{row.before_ids.forEach(k=>oldIds.set(k,i));row.after_ids.forEach(k=>newIds.set(k,i))})
-  function outline(o, css, id) {
-    const p = svg("path", {d:o.path,class:css})
-    if(id !== undefined) {
-      p.dataset.id = id
-      if(c && id !== selected) p.setAttribute("opacity",".23")
-    }
-  }
-  view.before.forEach((o,i)=>{ if(!oldIds.has(i)) outline(o,"same") })
-  view.after.forEach((o,i)=>{ if(newIds.has(i)) outline(o,"right",newIds.get(i)) })
-  view.before.forEach((o,i)=>{ if(oldIds.has(i)) outline(o,"left",oldIds.get(i)) })
-  if(!c && view.changes.length<=14) {
-    view.changes.forEach(row=>{
-      const [a,b] = sides(row)
-      const o = a || b
-      const label = svg("text",{x:o.center[0],y:-o.bounds[3]-box[2]*.013,
-                        "text-anchor":"middle","font-size":box[2]*.017})
-      label.textContent = row.label
-    })
-  }
-}
-function rowSummary(c) {
-  const [a,b]=sides(c)
-  if(c.delta && c.delta.some(v=>v)) return offset(c.delta)
-  if(a && b) return size(a) + " → " + size(b) + " mm"
-  return size(a||b) + " mm"
-}
-function focusChange(i) {
-  selected=i
-  const c=view.changes[i]
-  draw()
-  document.querySelectorAll(".row").forEach(row=>row.setAttribute("aria-pressed",String(+row.dataset.id===i)))
-  el("detail").hidden=!c
-  if(!c) return
-  text("focusTitle",c.label + " · " + c.title)
-  text("direction",c.delta ? offset(c.delta) : "")
-  text("manual",c.manual ? "请人工确认归属，" + c.manual : "")
-  el("measure").replaceChildren()
-  sides(c).forEach((o,side)=>{
-    const tr=add(el("measure"),"tr","")
-    add(tr,"td",side?target:"旧设计")
-    add(tr,"td",o?o.center.map(number).join(", "):"—")
-    add(tr,"td",o?size(o):"—")
-    add(tr,"td",o?String(+o.area.toFixed(9)):"—")
-  })
-}
-function rows() {
-  const filter=el("filter").value
-  const items=el("rows")
-  items.replaceChildren()
-  view.changes.forEach((c,i)=>{
-    if(filter && (filter==="manual" ? !c.manual : filter!==c.kind)) return
-    const row=add(items,"button","","row")
-    row.dataset.id=i
-    add(row,"span",c.label,"pad")
-    add(row,"span",c.title,"tag " + c.kind)
-    add(row,"small",rowSummary(c) + (c.manual ? " · 待核" : ""))
-    add(row,"span","›","arrow")
-    row.onclick=()=>{focusChange(selected===i?null:i); if(innerWidth<=860) el("plot").scrollIntoView({block:"center"})}
-  })
-  text("count","差异清单 · "+items.childElementCount)
-  el("empty").hidden=!!items.childElementCount
-  text("empty",view.changes.length?"当前筛选下没有差异项":"两版顶层开口轮廓一致")
-  focusChange(null)
-}
-function show(which) {
-  view=data[which]
-  target=which==="design" ? "新设计" : "制作稿"
-  for(const tab of ["design","history"]) el(tab).setAttribute("aria-pressed",String(tab===which))
-  text("n0",view.before.length)
-  text("n1",view.after.length)
-  text("target",target)
-  text("same",view.unchanged)
-  text("old",view.files[0])
-  text("new",view.files[1])
-  text("legend",target)
-  text("basis",view.basis + "  ·  对齐平移  " + offset(view.offset))
-  text("explain",which==="design" ? "以旧设计为坐标基准。点击差异行可查看局部叠图和尺寸。" : "仅比较旧设计与历史制作稿。工艺调整的原因需要另行确认。")
-  const unknown=a=>a.filter(o=>o.reason).length
-  text("notes","未唯一归属的开口  ·  旧设计 "+unknown(view.before)+" 个，"+target+" "+unknown(view.after)+" 个。无匹配依据时按新增、删除分别列出。")
-  const filter=el("filter")
-  filter.replaceChildren(new Option("全部差异",""))
-  for(const [kind,title] of new Map(view.changes.map(c=>[c.kind,c.title]))) filter.add(new Option(title,kind))
-  if(view.changes.some(c=>c.manual)) filter.add(new Option("归属待核","manual"))
-  rows()
-}
-for(const key of ["design","history"]) {
-  const tab=el(key)
-  tab.hidden=!data[key]
-  if(data[key]) tab.querySelector("b").textContent=data[key].changes.length
-  tab.onclick=()=>show(key)
-}
-el("reset").onclick=()=>focusChange(null)
-el("filter").onchange=rows
-el("plot").onclick=e=>{
-  if(e.target.dataset.id===undefined) return
-  const i=+e.target.dataset.id
-  if(!el("rows").querySelector('[data-id="'+i+'"]')) {el("filter").value="";rows()}
-  focusChange(i)
-  el("rows").querySelector('[data-id="'+i+'"]').scrollIntoView({block:"nearest"})
-}
-document.addEventListener("keydown",e=>{if(e.key==="Escape") focusChange(null)})
-text("foot",(data.history?"历史制作差异已单列。":"未提供旧版制作稿，仅比较设计。")+"本报告用于顶层开口复核，不能据此直接决定钢网能否复用。")
-show("design")
-</script>
+<script>__SCRIPT__</script>
 </body>
 </html>
