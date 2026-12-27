@@ -47,12 +47,12 @@
    <div class="filename" id="title"></div>
    <select class="local" aria-label="切换示例" id="sample">
      <option value="board">独立测试板</option><option value="silk">仅改丝印</option><option value="reverse">合窗验证</option>
-     <option value="custom" hidden>自选文件</option>
+     <option value="geometry">异形开口（合成）</option><option value="custom" hidden>自选文件</option>
    </select>
   </div>
   <div class="tabs">
    <button id="design" aria-pressed="true">本次改版 <b></b></button>
-   <button id="history" aria-pressed="false">历史制作 <b></b></button>
+   <button id="history" aria-pressed="false">历史制作<span id="simulation" hidden> · 模拟</span> <b></b></button>
   </div>
  </section>
  <div class="workspace">
@@ -113,6 +113,7 @@
   <div id="slots"></div>
   <label class="confirm"><input type="checkbox" id="origin">缺少共同基准时，我已核实各版本同向、同原点</label>
   <p class="error" id="error" role="alert" hidden></p>
+  <p id="waiting" role="status" hidden></p>
   <div class="actions"><small>仅在本机处理 · 总计 ≤ 45 MiB</small><span class="spacer"></span><button type="submit" class="primary" id="run">开始复核</button></div>
  </form>
 </dialog>

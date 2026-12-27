@@ -41,6 +41,8 @@ def sample(name):
     def fixture(stem):
         return load(FIXTURES / (stem + ".json"))
 
+    if name == "geometry":
+        return evaluate(fixture("geometry-A"), fixture("geometry-B"))
     if name == "silk":
         return evaluate(fixture("coupon-A"), fixture("coupon-S"))
     if name == "reverse":

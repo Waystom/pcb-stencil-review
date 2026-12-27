@@ -1,0 +1,54 @@
+{
+  "paste": "geometry-B.GTP",
+  "outline": "geometry.GKO",
+  "pads": [
+    {
+      "ref": "TP1",
+      "pin": "1",
+      "x": 6,
+      "y": 12.5,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "ref": "TP2",
+      "pin": "1",
+      "x": 15,
+      "y": 12.5,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "ref": "TP3",
+      "pin": "1",
+      "x": 24,
+      "y": 12.5,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "ref": "TP4",
+      "pin": "1",
+      "x": 6,
+      "y": 5,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "ref": "TP5",
+      "pin": "1",
+      "x": 15,
+      "y": 5,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "ref": "TP6",
+      "pin": "1",
+      "x": 24,
+      "y": 5,
+      "width": 6,
+      "height": 6
+    }
+  ]
+}

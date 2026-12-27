@@ -64,3 +64,23 @@ def test_clear_macro_inside_positive():
 def test_reject_incomplete_or_unsupported_artwork(bad):
     with pytest.raises(ReviewError):
         layer(bad)
+
+
+def test_curved_outline_and_compound_stress_case():
+    from stencil_review.ui import sample
+
+    design, history = sample("geometry")
+    assert history is None
+    assert design["bounds"] == [0, 0, 30, 18]
+    assert len(design["before"]) == 6 and len(design["after"]) == 9
+    assert design["unchanged"] == 1
+    items = {c["label"]: c for c in design["changes"]}
+    assert len(items) == 5 and not any(c["manual"] for c in items.values())
+    assert len(items["TP1.1"]["after_ids"]) == 4
+    assert items["TP2.1"]["area_percent"] == -25
+    assert items["TP3.1"]["area_delta"] == 0 and items["TP3.1"]["kind"] == "reshaped"
+    for pin, radius in [(4, 1), (5, 0.2)]:
+        assert items[f"TP{pin}.1"]["area_delta"] == pytest.approx(
+            -math.pi * radius**2 / 2, rel=0.00012
+        )
+    assert "TP6.1" not in items
