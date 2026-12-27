@@ -16,8 +16,16 @@ def _xy(x, y):
     return (x, y)
 
 
+def _identity(value):
+    if value is None:
+        return ""
+    if type(value) not in (str, int):
+        raise ReviewError("位号和焊盘号必须是文本或整数")
+    return str(value).strip()
+
+
 def _pads(rows):
-    return [Pad(str(p["ref"]).strip(), str(p["pin"]).strip(), _xy(p["x"], p["y"])) for p in rows]
+    return [Pad(_identity(p["ref"]), _identity(p["pin"]), _xy(p["x"], p["y"])) for p in rows]
 
 
 def _layer(archive, suffix, required):

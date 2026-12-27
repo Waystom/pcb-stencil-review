@@ -150,6 +150,8 @@ def _compare(a: Opening, b: Opening):
 
 
 def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Review:
+    if not old.shapes and not new.shapes:
+        raise ReviewError("两份文件均无开口，请确认输入层")
     basis, shift = alignment(old, new, same_origin)
     after_shapes = [offset_shape(g, shift) for g in new.shapes]
     pads = [Pad(p.ref, p.pin, (p.xy[0] + shift[0], p.xy[1] + shift[1])) for p in new.pads]

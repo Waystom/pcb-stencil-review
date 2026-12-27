@@ -79,3 +79,8 @@ def test_moved_and_resized():
     (c,) = compare(old, new).changes
     assert c.kind == "moved_reshaped"
     assert c.delta == (0.1, 0)
+
+
+def test_two_empty_layers_are_inconclusive():
+    with pytest.raises(ReviewError, match="均无开口"):
+        compare(Board("a", []), Board("b", []), same_origin=True)

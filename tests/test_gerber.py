@@ -51,3 +51,8 @@ def test_unsupported_or_broken_commands_stop_review(command):
 def test_truncation():
     with pytest.raises(ReviewError):
         parse(layer("")[:-4])
+
+
+def test_mislabeled_bottom_layer_is_rejected():
+    with pytest.raises(ReviewError, match="层名"):
+        parse(layer("G04 Layer: BottomPasteMaskLayer*%ADD10C,0.5*%D10*X1Y1D03*"))

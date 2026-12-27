@@ -57,3 +57,16 @@ def test_editor_cleanup_on_error(tmp_path, monkeypatch):
     assert calls[-1] == ("session", "close", "--session", "mock", "--destroy")
     assert not list(tmp_path.glob("stencil-review-*"))
     assert project.read_text() == "{}"
+
+
+def test_null_pin_is_unassigned(tmp_path):
+    from stencil_review.review import compare
+
+    path = tmp_path / "data.json"
+    (tmp_path / "a.GTP").write_text(PASTE)
+    path.write_text(
+        json.dumps({"paste": "a.GTP", "pads": [{"ref": "R1", "pin": None, "x": 1, "y": 1}]})
+    )
+    board = load(path)
+    (opening,) = compare(board, board, same_origin=True).before
+    assert opening.key is None and "缺失" in opening.reason

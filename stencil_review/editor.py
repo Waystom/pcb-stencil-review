@@ -28,7 +28,8 @@ class Editor:
 
     @contextmanager
     def _session(self, *options):
-        sid = self._run("open", "--headless", *options)["sessionId"]
+        # Explicit per-session mode avoids relying on cloud services while rendering.
+        sid = self._run("open", "--headless", "--mode", "offline", *options)["sessionId"]
         try:
             yield sid
         finally:

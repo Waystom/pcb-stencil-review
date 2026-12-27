@@ -98,6 +98,10 @@ def parse(data: bytes, *, outline=False) -> list[Polygon]:
                 raise ReviewError(f"不支持的扩展指令或格式错误 %{cmd[:64]}*%")
             continue
 
+        if cmd.startswith("G04 Layer:"):
+            expected = "BoardOutlineLayer" if outline else "TopPasteMaskLayer"
+            if cmd.split(":", 1)[1].strip() != expected:
+                raise ReviewError(f"Gerber 层名与目标层 {expected} 不符")
         if cmd.startswith("G04") or cmd in {"G01", "G1", "G75"}:
             continue
         if not metric or not fmt:
