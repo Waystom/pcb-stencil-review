@@ -26,17 +26,27 @@ if (!tab || !(await editor.activateDocument(tab)) || !(await editor.waitForDocum
 
 const parts = eda.pcb_PrimitiveComponent
 const pads = []
+function capture(p, ref, pin) {
+  if (![1, 12].includes(p.getState_Layer())) return
+  const toMm = mil => Number((mil * 0.0254).toFixed(7))
+  const record = {ref, pin, x:toMm(p.getState_X()), y:toMm(p.getState_Y())}
+  const [kind,w,h,r] = p.getState_Pad() || []
+  if (kind === "RECT" && r === 0 && w > 0 && h > 0) {
+    record.width = toMm(w)
+    record.height = toMm(h)
+    record.angle = p.getState_Rotation()
+  }
+  pads.push(record)
+}
 for (const component of await parts.getAll()) {
   const ref = component.getState_Designator() || ""
   const pins = await parts.getAllPinsByPrimitiveId(component.getState_PrimitiveId())
-  for (const p of pins) {
-    // JLCEDA Pro 4.1.140 uses mil on the canvas. Gerber output is metric.
-    if (![1, 12].includes(p.getState_Layer())) continue
-    pads.push({
-      ref, pin: String(p.getState_PadNumber() ?? ""),
-      x: p.getState_X() * 0.0254, y: p.getState_Y() * 0.0254,
-    })
-  }
+  for (const p of pins) capture(p,ref,String(p.getState_PadNumber() ?? ""))
+}
+// Standalone test pads may opt in by using the explicit REF.PIN convention.
+for (const p of await eda.pcb_PrimitivePad.getAll()) {
+  const match = /^([a-zA-Z][a-zA-Z0-9_-]*)[.]([a-zA-Z0-9_-]+)$/.exec(p.getState_PadNumber())
+  if (match) capture(p,match[1],match[2])
 }
 
 const archive = await eda.pcb_ManufactureData.getGerberFile("stencil-review")

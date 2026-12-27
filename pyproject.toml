@@ -24,7 +24,7 @@ line-length = 100
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-stencil_review = ["*.js", "*.html"]
+stencil_review = ["*.js", "*.html", "fixtures/*.GTP", "fixtures/*.GKO", "fixtures/*.json"]
 
 [project.scripts]
 stencil-review = "stencil_review.__main__:main"

@@ -3,8 +3,8 @@
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from shapely import Point, Polygon, STRtree, set_precision
-from shapely.affinity import translate
+from shapely import MultiPolygon, Point, Polygon, STRtree, box, set_precision, union_all
+from shapely.affinity import rotate, translate
 
 from .gerber import GRID, ReviewError
 
@@ -16,6 +16,9 @@ KINDS = {
     "moved_reshaped": "移动及形状变化",
     "added": "新增",
     "removed": "删除",
+    "split": "分窗",
+    "merged": "合窗",
+    "repartitioned": "分窗调整",
 }
 
 
@@ -24,6 +27,15 @@ class Pad:
     ref: str
     pin: str
     xy: XY
+    size: XY | None = None
+    angle: float = 0
+
+    def surface(self):
+        if self.size is None:
+            return None
+        w, h = self.size
+        x, y = self.xy
+        return rotate(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2), self.angle, origin=(x, y))
 
 
 @dataclass
@@ -37,7 +49,7 @@ class Board:
 
 @dataclass(frozen=True)
 class Opening:
-    geometry: Polygon
+    geometry: Polygon | MultiPolygon
     key: Key | None
     reason: str = ""
 
@@ -52,6 +64,8 @@ class Change:
     kind: str
     before: Opening | None
     after: Opening | None
+    before_members: tuple[Opening, ...] = ()
+    after_members: tuple[Opening, ...] = ()
 
     @property
     def manual(self):
@@ -115,10 +129,15 @@ def _annotate(shapes, pads):
     if not pads:
         return [Opening(s, None, "无焊盘表") for s in shapes]
     centers = STRtree([Point(pad.xy) for pad in pads])
+    surfaces = STRtree([pad.surface() for pad in pads])
     identities = Counter((p.ref, p.pin) for p in pads)
     openings = []
     for shape in shapes:
         hits = centers.query(shape, predicate="covers")
+        # A split thermal pad has no paste over its centre. Trust an explicit
+        # copper rectangle only when it fully contains the window.
+        if not len(hits):
+            hits = surfaces.query(shape, predicate="covered_by")
         if len(hits) != 1:
             openings.append(
                 Opening(shape, None, "覆盖多个焊盘中心" if len(hits) else "未覆盖焊盘中心")
@@ -154,7 +173,10 @@ def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Revi
         raise ReviewError("两份文件均无开口，请确认输入层")
     basis, shift = alignment(old, new, same_origin)
     after_shapes = [offset_shape(g, shift) for g in new.shapes]
-    pads = [Pad(p.ref, p.pin, (p.xy[0] + shift[0], p.xy[1] + shift[1])) for p in new.pads]
+    pads = [
+        Pad(p.ref, p.pin, (p.xy[0] + shift[0], p.xy[1] + shift[1]), p.size, p.angle)
+        for p in new.pads
+    ]
     if history and not pads:
         pads = old.pads  # historical artwork is interpreted in the old design frame
     before = _annotate([set_precision(g, GRID) for g in old.shapes], old.pads)
@@ -170,6 +192,22 @@ def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Revi
                 right.remove(j)
                 break
     unchanged = len(before) - len(left)
+    # Once one or more windows share a pad, compare all its remaining
+    # regions as one physical change. The raw opening lists stay intact.
+    lkeys = _groups(before, left, lambda o: o.key)
+    rkeys = _groups(after, right, lambda o: o.key)
+    for key in sorted(lkeys.keys() & rkeys.keys()):
+        i, j = lkeys[key], rkeys[key]
+        if max(len(i), len(j)) < 2:
+            continue
+        old_members = tuple(before[k] for k in i)
+        new_members = tuple(after[k] for k in j)
+        a = Opening(union_all([o.geometry for o in old_members]), key)
+        b = Opening(union_all([o.geometry for o in new_members]), key)
+        kind = "split" if len(i) == 1 else "merged" if len(j) == 1 else "repartitioned"
+        changes.append(Change(kind, a, b, old_members, new_members))
+        left.difference_update(i)
+        right.difference_update(j)
     # A moved aperture needs a stable pad ID. Without it we can only pair
     # unambiguous concentric shapes, never two nearest neighbours.
     for key in [lambda o: o.key, lambda o: o.center]:

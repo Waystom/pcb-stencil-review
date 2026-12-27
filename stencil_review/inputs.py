@@ -25,7 +25,16 @@ def _identity(value):
 
 
 def _pads(rows):
-    return [Pad(_identity(p["ref"]), _identity(p["pin"]), _xy(p["x"], p["y"])) for p in rows]
+    pads = []
+    for p in rows:
+        size = None
+        if "width" in p or "height" in p:
+            size = _xy(p["width"], p["height"])
+            if min(size) <= 0:
+                raise ReviewError("焊盘长宽必须为正")
+        angle = _xy(p.get("angle", 0), 0)[0]
+        pads.append(Pad(_identity(p["ref"]), _identity(p["pin"]), _xy(p["x"], p["y"]), size, angle))
+    return pads
 
 
 def _layer(archive, suffix, required):
@@ -70,7 +79,15 @@ def load(path: Path, editor=None):
             ):
                 raise ReviewError("清单中的 paste 必须指向同目录或子目录的 .GTP")
             anchors = {k: _xy(*v) for k, v in m.get("anchors", {}).items()}
-            return Board(path.name, parse(_read(paste)), _pads(m.get("pads", [])), anchors)
+            outline = None
+            if "outline" in m:
+                frame = path.parent / m["outline"]
+                if frame.suffix.lower() != ".gko" or not frame.resolve().is_relative_to(
+                    path.parent.resolve()
+                ):
+                    raise ReviewError("清单中的 outline 必须指向同目录或子目录的 .GKO")
+                outline = parse(_read(frame), outline=True)[0]
+            return Board(path.name, parse(_read(paste)), _pads(m.get("pads", [])), anchors, outline)
         except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
             raise ReviewError(f"{path.name} 清单无效，请检查 paste、pads 和 anchors") from exc
     raise ReviewError("输入必须为 .eprj3、.zip、.GTP 或 .json")

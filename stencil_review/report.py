@@ -3,8 +3,18 @@
 import json
 from pathlib import Path
 
+from shapely import get_parts
+
 from .gerber import ReviewError
 from .review import KINDS, Review
+
+
+def _path(geom):
+    return " ".join(
+        "M" + "L".join(f"{x:.6f},{-y:.6f}" for x, y in ring.coords[:-1]) + "Z"
+        for part in get_parts(geom)
+        for ring in [part.exterior, *part.interiors]
+    )
 
 
 def _detail(opening):
@@ -19,10 +29,31 @@ def _detail(opening):
         "center": opening.center,
         "bounds": bounds,
         "area": round(geom.area, 9),
-        "path": " ".join(
-            "M" + "L".join(f"{x:.6f},{-y:.6f}" for x, y in ring.coords[:-1]) + "Z"
-            for ring in [geom.exterior, *geom.interiors]
-        ),
+        "path": _path(geom),
+    }
+
+
+def _change(c, before, after):
+    old = c.before_members or ((c.before,) if c.before else ())
+    new = c.after_members or ((c.after,) if c.after else ())
+    left = [before[id(o)] for o in old]
+    right = [after[id(o)] for o in new]
+    a = sum(o.geometry.area for o in old)
+    b = sum(o.geometry.area for o in new)
+    return {
+        "kind": c.kind,
+        "title": KINDS[c.kind],
+        "label": c.label,
+        "manual": c.manual,
+        "delta": c.delta,
+        "area_delta": round(b - a, 9),
+        "area_percent": round(100 * (b - a) / a, 3) if a else None,
+        "before": left[0] if len(left) == 1 else None,
+        "after": right[0] if len(right) == 1 else None,
+        "before_ids": left,
+        "after_ids": right,
+        "old_group": _detail(c.before) if len(left) > 1 else None,
+        "new_group": _detail(c.after) if len(right) > 1 else None,
     }
 
 
@@ -36,26 +67,26 @@ def section(review: Review, old, new):
         "unchanged": review.unchanged,
         "before": [_detail(o) for o in review.before],
         "after": [_detail(o) for o in review.after],
-        "changes": [
-            {
-                "kind": c.kind,
-                "title": KINDS[c.kind],
-                "label": c.label,
-                "manual": c.manual,
-                "delta": c.delta,
-                "before": before.get(id(c.before)),
-                "after": after.get(id(c.after)),
-            }
-            for c in review.changes
-        ],
+        "changes": [_change(c, before, after) for c in review.changes],
+        "outline": _path(old.outline) if old.outline is not None else None,
+        "bounds": list(old.outline.bounds) if old.outline is not None else None,
     }
 
 
 def write_report(folder, design, history=None):
-    result = {"schema": 1, "unit": "mm", "design": design, "history": history}
+    payload, page = render(design, history)
+    return _save(folder, payload, page)
+
+
+def render(design, history=None, *, interactive=False):
+    result = {"schema": 2, "unit": "mm", "design": design, "history": history}
     payload = json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = Path(__file__).with_name("report.html").read_text(encoding="utf-8")
     page = template.replace("__REPORT_JSON__", payload.replace("<", r"\u003c"))
+    return payload, page.replace("__LOCAL_MODE__", "true" if interactive else "false")
+
+
+def _save(folder, payload, page):
     folder.mkdir(parents=True, exist_ok=True)
     for dest in [folder / "review.json", folder / "review.html"]:
         if dest.is_symlink() or dest.exists():

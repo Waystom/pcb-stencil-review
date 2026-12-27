@@ -167,7 +167,7 @@ const svg = (name, attrs) => {
 }
 let view, target, selected
 function sides(c) {
-  return [view.before[c.before],view.after[c.after]]
+  return [c.old_group ?? view.before[c.before],c.new_group ?? view.after[c.after]]
 }
 function area(items) {
   const bounds = [Infinity, Infinity, -Infinity, -Infinity]
@@ -186,7 +186,7 @@ function draw() {
   const box = area(c ? sides(c).filter(Boolean) : view.before.concat(view.after))
   plot.setAttribute("viewBox", box.join(" "))
   const oldIds = new Map(), newIds = new Map()
-  view.changes.forEach((row,i)=>{oldIds.set(row.before,i);newIds.set(row.after,i)})
+  view.changes.forEach((row,i)=>{row.before_ids.forEach(k=>oldIds.set(k,i));row.after_ids.forEach(k=>newIds.set(k,i))})
   function outline(o, css, id) {
     const p = svg("path", {d:o.path,class:css})
     if(id !== undefined) {
