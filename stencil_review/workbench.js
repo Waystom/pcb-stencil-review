@@ -36,6 +36,7 @@ const position = xy => xy.map(fmt).join(', ');
 const sides = (c, v) => [c.old_group || v.before[c.before], c.new_group || v.after[c.after]];
 const boards = s => s.replace(/^simulated-factory\.json$/, '模拟制作稿 · A').replace(/^coupon-([ABS])\.json$/i, 'Coupon $1').replace(/\.eprj3$/i,'');
 let result, key, view, selected, mode, filtered, second, currentSample = 'board';
+let related, linksLabel;
 let layers, labels, extents, origin, scale, fitScale, drag;
 const canvas = $('board');
 
@@ -61,6 +62,12 @@ function switchTo(next) {
   key = next;
   view = result[key];
   second = key === 'history' ? '制作稿' : '新版';
+  related = new Map();
+  for (const link of result.links) {
+    if (!related.has(link[key])) related.set(link[key], []);
+    related.get(link[key]).push(link[key === 'design' ? 'history' : 'design']);
+  }
+  linksLabel = key === 'design' ? '历史调整' : '本次改动';
   $('history').hidden = !result.history;
   for (const id of ['design', 'history']) {
     press($(id), id === key);
@@ -78,6 +85,7 @@ function switchTo(next) {
   $('dimensions').textContent = view.bounds ? pair(size(view.bounds)) + ' mm' : '单位 mm';
   $('query').value = '';
   $('kind').replaceChildren(new Option('全部差异','all'), new Option('未复核','pending'),new Option('待核归属','manual'));
+  if (related.size) $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')','linked'));
   for (const [type,title] of new Map(view.changes.map(c => [c.kind,c.title]))) {
     $('kind').add(new Option(title, type));
   }
@@ -251,7 +259,28 @@ function describe() {
   stat('面积 mm²',o=>fmt(o.area));
   const actions = node('div',undefined,'actions');
   actions.append(button('下一项',()=>step(1)),button(c.reviewed?'撤销复核':'标为已复核',()=>toggle(selected,true),'primary'));
-  panel.append(table,actions);
+  panel.append(table);
+  if (related.has(selected)) {
+    const other = key === 'design' ? 'history' : 'design';
+    for (const j of related.get(selected)) {
+      const otherChange = result[other].changes[j];
+      const area = otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
+      const link = button(linksLabel + ' · ' + otherChange.title + area + '　查看 ↗', ()=>{
+        switchTo(other);
+        choose(j);
+      },'related');
+      link.title='两项涉及相同旧版开口，点此切换对照组';
+      panel.append(link);
+    }
+  }
+  const note=node('input',undefined,'noteField');
+  note.placeholder='添加复核备注（随报告导出）';
+  note.maxLength=400;
+  note.setAttribute('aria-label','复核备注');
+  note.value=c.note;
+  note.oninput=()=>{ c.note=note.value };
+  panel.append(note,actions);
+  panel.scrollTop=0;
 }
 function showRows() {
   const query = $('query').value.trim().toUpperCase(), kind=$('kind').value;
@@ -263,7 +292,7 @@ function showRows() {
   filtered=[];
   view.changes.forEach((c,i)=>{
     if (!c.label.toUpperCase().includes(query)) return;
-    if (!(kind==='all' || c.kind===kind || (kind==='manual' && c.manual) || (kind==='pending' && !c.reviewed))) return;
+    if (!(kind==='all' || (kind==='linked' && related.has(i)) || c.kind===kind || (kind==='manual' && c.manual) || (kind==='pending' && !c.reviewed))) return;
     filtered.push(i);
     const row=node('div',undefined,'row'+(i===selected?' active':''));
     const done=button('',()=>toggle(i),'mark');
@@ -277,6 +306,7 @@ function showRows() {
     press(target,i===selected);
     const text=metric(c);
     target.append(node('b',c.label),node('span',c.title,c.kind),node('small',(c.manual?'待核 · ':'')+text,c.manual?'warn':''));
+    if (related.has(i)) target.querySelector('b').append(node('em',linksLabel));
     target.title=c.label+' · '+text;
     row.append(done,target,icon('arrow'));
     list.append(row);
@@ -331,13 +361,20 @@ document.addEventListener('keydown',e=>{
 });
 
 function csv() {
-  const grid=[['分组','旧版','对比版','焊盘','差异','原开口数','现开口数','旧面积 mm²','新面积 mm²','面积变化 %','ΔX mm','ΔY mm','人工核实原因','已复核']];
+  const grid=[['分组','旧版','对比版','焊盘','差异','原开口数','现开口数','旧面积 mm²','新面积 mm²','面积变化 %','ΔX mm','ΔY mm','人工核实原因','已复核','复核备注','对照组关联项']];
   for (const [label,v] of [['本次改版',result.design],['历史制作',result.history]]) if (v) {
     if (!v.changes.length) grid.push([label,...v.files,'','未发现开口变化']);
-    for (const c of v.changes) {
+    const id=v===result.design?'design':'history', other=id==='design'?'history':'design';
+    const pairs=new Map();
+    for (const x of result.links) {
+      if (!pairs.has(x[id])) pairs.set(x[id],[]);
+      pairs.get(x[id]).push(result[other].changes[x[other]].label);
+    }
+    for (const [i,c] of v.changes.entries()) {
+      const refs=pairs.get(i)||[];
       const [a,b]=sides(c,v);
       grid.push([label,...v.files,c.label,c.title,c.before_ids.length,c.after_ids.length,a?.area,b?.area,c.area_percent,
-        ...(c.delta || [null,null]),c.manual,c.reviewed?'是':'否']);
+        ...(c.delta || [null,null]),c.manual,c.reviewed?'是':'否',c.note,refs.join('、')]);
     }
   }
   function quote(value) {

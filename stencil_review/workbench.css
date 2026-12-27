@@ -164,3 +164,10 @@ dialog p{color:var(--dim);margin:8px 0 19px;line-height:1.75;font-size:13px}
 #detail table{table-layout:fixed}
 #detail td{overflow-wrap:anywhere}
 @media(max-width:830px){#detail{order:-1;border-bottom:1px solid var(--line)}}
+.target em{font:500 11px/15px sans-serif;color:#30736c;border-left:1px solid #a6c6c1;padding-left:8px;margin-left:8px}
+#detail{max-height:62%}
+#detail .related,.noteField{display:block;width:100%;font-size:12px;height:29px;padding:0 8px;margin-bottom:8px;border-radius:6px}
+#detail .related{color:var(--green);background:#e5f5ef;text-align:left;border:0;overflow:hidden;text-overflow:ellipsis}
+#detail .related:hover{background:#d4eee6}
+.noteField{background:white;border:1px solid #d4dfe4}
+@media(max-width:830px){#detail{max-height:none}}

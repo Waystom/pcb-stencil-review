@@ -40,7 +40,7 @@ def test_example_cases_and_offline_html():
     assert sample("reverse")[0]["changes"][0]["kind"] == "merged"
     with pytest.raises(ReviewError):
         sample("unknown")
-    design["files"][0] = "__LOCAL_MODE__<top>"
+    design["files"][0] = history["files"][0] = "__LOCAL_MODE__<top>"
     payload, html = render(design, history)
     assert 'data-app="false"' in html and "__SCRIPT__" not in html and "__STYLES__" not in html
     assert "__LOCAL_MODE__" in html and "<top>" not in html
@@ -152,3 +152,21 @@ def test_loopback_server_origins_and_errors():
         finally:
             server.shutdown()
             thread.join(timeout=1)
+
+
+def test_links_use_shared_old_opening_not_names():
+    from stencil_review.report import links
+
+    d, h = sample("board")
+    matches = links(d, h)
+    assert {d["changes"][x["design"]]["label"] for x in matches} == {"R1.1", "U1.11"}
+    for x in matches:
+        assert h["changes"][x["history"]]["label"] == d["changes"][x["design"]]["label"]
+        assert len(x["before_ids"]) == 1
+    assert not links(d, None)
+    for c in h["changes"]:
+        c["label"] = "other"
+    assert links(d, h) == matches
+    h["before"].reverse()
+    with pytest.raises(ReviewError, match="旧版数据"):
+        links(d, h)

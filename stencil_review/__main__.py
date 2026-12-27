@@ -11,7 +11,7 @@ from shapely.errors import GEOSException
 
 from .editor import Editor
 from .inputs import load
-from .report import section, write_report
+from .report import links, section, write_report
 from .review import compare
 
 
@@ -75,6 +75,11 @@ def main(argv=None):
             print(f"  {change['label']}  {change['title']}{shift}  {note}".rstrip())
         if len(data["changes"]) > 20:
             print("  其余差异请查看完整报告")
+    if history and (related := links(design, history)):
+        labels = [design["changes"][i]["label"] for i in sorted({x["design"] for x in related})]
+        print(
+            f"其中 {len(labels)} 项涉及历史调整过的旧版开口，请交叉核对。", "、".join(labels[:20])
+        )
     if not history:
         print("未提供旧版钢网制作稿，仅比较设计。")
     print("请由工艺人员判断钢网能否复用。")

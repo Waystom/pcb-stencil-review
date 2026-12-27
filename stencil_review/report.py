@@ -45,6 +45,8 @@ def _change(c, before, after):
         "title": KINDS[c.kind],
         "label": c.label,
         "manual": c.manual,
+        "reviewed": False,
+        "note": "",
         "delta": c.delta,
         "area_delta": round(b - a, 9),
         "area_percent": round(100 * (b - a) / a, 3) if a else None,
@@ -78,9 +80,37 @@ def write_report(folder, design, history=None):
     return _save(folder, payload, page)
 
 
+def links(design, history):
+    """Link both review lists only by their actual shared old geometry."""
+    if not history:
+        return []
+    if design["before"] != history["before"] or design["files"][0] != history["files"][0]:
+        raise ReviewError("制作稿和本次设计没有使用同一份旧版数据")
+    owners = {old: j for j, c in enumerate(history["changes"]) for old in c["before_ids"]}
+    matches = []
+    for i, change in enumerate(design["changes"]):
+        overlap = {}
+        for old in change["before_ids"]:
+            if old in owners:
+                overlap.setdefault(owners[old], []).append(old)
+        for j, ids in overlap.items():
+            matches.append({"design": i, "history": j, "before_ids": ids})
+    return matches
+
+
+def serialize(design, history=None):
+    result = {
+        "schema": 2,
+        "unit": "mm",
+        "design": design,
+        "history": history,
+        "links": links(design, history),
+    }
+    return json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
 def render(design, history=None, *, interactive=False):
-    result = {"schema": 2, "unit": "mm", "design": design, "history": history}
-    payload = json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    payload = serialize(design, history)
 
     def source(name):
         return Path(__file__).with_name(name).read_text(encoding="utf-8")

@@ -19,7 +19,7 @@ from .__main__ import _editor_default
 from .editor import Editor
 from .gerber import MAX_BYTES, ReviewError, parse
 from .inputs import load
-from .report import render, section
+from .report import render, section, serialize
 from .review import compare
 
 FIXTURES = Path(__file__).with_name("fixtures")
@@ -195,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict):
                 raise ReviewError("输入格式无效")
-            payload, _ = render(*compare_uploads(body, self.server.eda))
+            payload = serialize(*compare_uploads(body, self.server.eda))
         except ReviewError as exc:
             return self._error(422, str(exc)[:420])
         except (
