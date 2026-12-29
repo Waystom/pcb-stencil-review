@@ -46,6 +46,7 @@ let result,
   selected,
   mode,
   filtered,
+  first,
   second,
   currentSample = 'board';
 let related, linksLabel;
@@ -77,23 +78,26 @@ function switchTo(next) {
   $('toast').hidden = true;
   key = next;
   view = result[key];
+  first = key === 'production' ? '制作稿' : '旧版';
   second = key === 'history' ? '制作稿' : '新版';
   related = new Map();
-  for (const link of result.links) {
+  for (const link of key === 'production' ? [] : result.links) {
     if (!related.has(link[key])) related.set(link[key], []);
     related.get(link[key]).push(link[key === 'design' ? 'history' : 'design']);
   }
   linksLabel = key === 'design' ? '历史调整' : '本次改动';
   $('history').hidden = !result.history;
+  $('production').hidden = !result.production;
   $('simulation').hidden = !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
-  for (const id of ['design', 'history']) {
+  for (const id of ['design', 'history', 'production']) {
     press($(id), id === key);
     $(id).querySelector('b').textContent = result[id]?.changes.length ?? 0;
   }
   const [a, b] = view.files.map(boards);
   $('title').replaceChildren(a, node('span', '→'), b);
   $('title').title = view.files.join(' → ');
-  $('second').textContent = document.querySelector('[data-view=new]').textContent = second;
+  document.querySelector('[data-view=old]').textContent = first;
+  document.querySelector('[data-view=new]').textContent = second;
   $('total').textContent = view.changes.length;
   $('numbers').replaceChildren(
     '开口 ',
@@ -108,7 +112,16 @@ function switchTo(next) {
   $('basis').textContent =
     view.basis +
     (view.offset.some(Boolean) ? ' · 平移 (' + position(view.offset) + ') mm' : ' · 无偏移');
-  $('basis').title = $('basis').textContent;
+  if (view.input_offsets) {
+    $('basis').textContent =
+      '旧版坐标系 · 制作稿 (' +
+      position(view.input_offsets[0]) +
+      ') ／ 新版 (' +
+      position(view.input_offsets[1]) +
+      ') mm';
+  }
+  $('basis').title =
+    (view.input_bases ? view.input_bases.join(' / ') + ' · ' : '') + $('basis').textContent;
   $('dimensions').textContent = view.bounds ? pair(size(view.bounds)) + ' mm' : '单位 mm';
   $('query').value = '';
   $('kind').replaceChildren(
@@ -121,9 +134,9 @@ function switchTo(next) {
     $('kind').add(new Option(title, type));
   }
   $('disclaimer').textContent =
-    (b.includes('模拟制作稿') ? '历史制作使用模拟数据。' : '') +
+    ([a, b].some((n) => n.includes('模拟制作稿')) ? '制作稿为模拟数据。' : '') +
     '结果供工艺复核使用，钢网能否复用请由工艺人员确认。';
-  mode = 'both';
+  mode = key === 'production' ? 'diff' : 'both';
   selected = -1;
   extents = boundsOf([
     ...view.before,
@@ -140,7 +153,23 @@ function switchTo(next) {
 function makePaths() {
   for (const el of document.querySelectorAll('[data-view]')) press(el, el.dataset.view === mode);
   for (const el of document.querySelectorAll('[data-side]'))
-    el.hidden = mode !== 'both' && el.dataset.side !== mode;
+    el.hidden = !['both', 'diff'].includes(mode) && el.dataset.side !== mode;
+  const diff = mode === 'diff';
+  $('areaBar').hidden = !diff;
+  $('unchanged').hidden = diff;
+  $('first').textContent = (diff ? '仅' : '') + first;
+  $('second').textContent = (diff ? '仅' : '') + second;
+  const focus = view.changes[selected];
+  const amount = (value) => (value > 0 && value < 0.0001 ? '<0.0001' : fmt(value));
+  const oldArea = amount(focus ? focus.before_only.area : view.before_only_area);
+  const newArea = amount(focus ? focus.after_only.area : view.after_only_area);
+  $('areaBar').replaceChildren(
+    node('span', focus ? '当前项' : '全板'),
+    node('b', '仅' + first + ' ' + oldArea),
+    node('b', '仅' + second + ' ' + newArea),
+    'mm²',
+  );
+  canvas.classList.toggle('difference', diff);
   layers = svg('g', {});
   labels = svg('g', {});
   canvas.replaceChildren(layers, labels);
@@ -153,8 +182,8 @@ function makePaths() {
     view.changes.forEach((c, i) => c[ids].forEach((j) => index.set(j, i)));
     items.forEach((o, j) => {
       const i = index.get(j);
-      if (i === undefined ? side === 'new' : mode !== 'both' && mode !== side) return;
-      let style = i === undefined ? 'fixed' : side;
+      if (i === undefined ? side === 'new' : !diff && mode !== 'both' && mode !== side) return;
+      let style = diff ? 'context-shape' : i === undefined ? 'fixed' : side;
       if (selected >= 0 && selected !== i) style += ' faint';
       const el = svg('path', { d: o.path, class: style });
       if (i !== undefined) el.dataset.index = i;
@@ -163,6 +192,22 @@ function makePaths() {
       layers.append(el);
     });
   }
+  if (diff)
+    view.changes.forEach((c, i) => {
+      for (const [side, region, label] of [
+        ['old', c.before_only, first],
+        ['new', c.after_only, second],
+      ]) {
+        if (!region.path) continue;
+        const path = svg('path', {
+          d: region.path,
+          class: side + (selected >= 0 && i !== selected ? ' faint' : ''),
+        });
+        path.dataset.index = i;
+        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + amount(region.area) + ' mm²'));
+        layers.append(path);
+      }
+    });
 }
 function frame(box, localView) {
   const [w, h] = size(box);
@@ -333,7 +378,7 @@ for (const el of document.querySelectorAll('[data-view]'))
     describe();
   };
 
-// Checklist state belongs to the two separate comparisons, never to a global pad ID.
+// Checklist state belongs to each separate comparison, never to a global pad ID.
 function toggle(i, advance = false) {
   const c = view.changes[i];
   c.reviewed = !c.reviewed;
@@ -374,11 +419,12 @@ function describe() {
     table.append(tr);
   };
   const stat = (name, convert) => row(name, ...[a, b].map((o) => (o ? convert(o) : '—')));
-  row('开口数据', '旧版', second, 'th');
+  row('开口数据', first, second, 'th');
   row('数量', c.before_ids.length, c.after_ids.length);
   stat('宽 × 高 mm', (o) => pair(size(o.bounds)));
   stat('中心 mm', (o) => position(o.center));
   stat('面积 mm²', (o) => fmt(o.area));
+  if (mode === 'diff') row('独有 mm²', fmt(c.before_only.area), fmt(c.after_only.area));
   const actions = node('div', undefined, 'actions');
   actions.append(
     button('下一项', () => step(1)),
@@ -463,6 +509,15 @@ function showRows() {
       node('b', total ? '没有符合条件的差异' : '未发现开口变化'),
       total ? '试试其他位号或筛选条件' : view.unchanged + ' 个开口在对齐后完全重合',
     );
+    if (!total && key === 'design' && result.production?.changes.length) {
+      empty.append(
+        button(
+          '制作稿对新版仍有 ' + result.production.changes.length + ' 项差异　↗',
+          () => switchTo('production'),
+          'check-production',
+        ),
+      );
+    }
     list.append(empty);
   }
   rows.replaceChildren(list);
@@ -476,7 +531,7 @@ function showRows() {
 }
 function choose(i) {
   selected = i;
-  if (i >= 0) mode = 'both';
+  if (i >= 0 && mode !== 'diff') mode = 'both';
   showRows();
   makePaths();
   resetZoom();
@@ -494,6 +549,7 @@ function step(delta) {
 $('query').oninput = $('kind').onchange = () => choose(-1);
 $('design').onclick = () => switchTo('design');
 $('history').onclick = () => switchTo('history');
+$('production').onclick = () => switchTo('production');
 $('how').onclick = () => $('guide').showModal();
 for (const el of document.querySelectorAll('.dismiss')) el.onclick = () => el.closest('dialog').close();
 function menu(show) {
@@ -534,18 +590,22 @@ function csv() {
       '已复核',
       '复核备注',
       '对照组关联项',
+      '仅起始层 mm²',
+      '仅对比层 mm²',
     ],
   ];
   for (const [label, v] of [
     ['本次改版', result.design],
     ['历史制作', result.history],
+    ['制作稿 → 新版', result.production],
   ])
     if (v) {
-      if (!v.changes.length) grid.push([label, ...v.files, '', '未发现开口变化']);
+      if (!v.changes.length)
+        grid.push([label, ...v.files, '', '未发现开口变化', ...Array(11).fill(''), 0, 0]);
       const id = v === result.design ? 'design' : 'history',
         other = id === 'design' ? 'history' : 'design';
       const pairs = new Map();
-      for (const x of result.links) {
+      for (const x of v === result.production ? [] : result.links) {
         if (!pairs.has(x[id])) pairs.set(x[id], []);
         pairs.get(x[id]).push(result[other].changes[x[other]].label);
       }
@@ -567,6 +627,8 @@ function csv() {
           c.reviewed ? '是' : '否',
           c.note,
           refs.join('、'),
+          c.before_only.area,
+          c.after_only.area,
         ]);
       }
     }

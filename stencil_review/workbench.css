@@ -1081,3 +1081,96 @@ dialog p {
 #simulation {
   font-size: 12px;
 }
+.context-shape {
+  fill: #59718142;
+  stroke: #658295;
+  stroke-width: 0.75;
+}
+.context-shape[data-index] {
+  cursor: pointer;
+}
+.difference .old {
+  fill: #ffb350da;
+  stroke: #ffca81;
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+.difference .new {
+  fill: #49dbb8e6;
+  stroke: #81ffe2;
+  stroke-width: 1;
+}
+#areaBar {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: absolute;
+  top: 13px;
+  right: 17px;
+  color: #bbccd7;
+  background: #102131ed;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+#areaBar b:first-of-type {
+  color: var(--amber);
+}
+#areaBar b:last-of-type {
+  color: var(--mint);
+}
+.check-production {
+  display: flex;
+  margin: 18px auto;
+  color: var(--green);
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .bar strong {
+    display: none;
+  }
+  .viewport:has(.difference) .legend {
+    display: none;
+  }
+  .tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 530px) {
+  .tabs {
+    flex-wrap: wrap;
+    gap: 1px;
+  }
+  .tabs button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .tabs b {
+    margin-left: 4px;
+  }
+  .seg button {
+    padding: 0 6px;
+  }
+  #areaBar {
+    font-size: 11px;
+    gap: 7px;
+    right: 7px;
+    top: 6px;
+  }
+  .tools button {
+    width: 23px;
+  }
+  .tools #zoom {
+    min-width: 40px;
+  }
+  .bar {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 369px) {
+  .tools #zoom {
+    display: none;
+  }
+}
