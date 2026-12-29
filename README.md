@@ -1,8 +1,18 @@
 # PCB 改版钢网开口复核助手
 
-改了一版 PCB，哪些钢网开口需要重新确认？如果上次工厂调过开口，这次有没有碰到同一处？
+**只改丝印，旧钢网就能直接用吗？** 在自建测试板上，旧版 A 和丝印版 S 的 21 个开口完全重合。但旧钢网模拟制作稿曾缩小 R1.1 和 U1.11，直接对照 S 版，仍有两处要复核。
 
-在本机选取两个版本的嘉立创 EDA 专业版工程，或直接比较 Gerber。工具将顶层锡膏差异定位到位号和焊盘号。提供旧钢网制作稿后，**本次改版**与**历史制作**各有一份清单，涉及同一旧版开口的条目可以互相跳转。
+[▶ 看 1 分 45 秒实操演示](https://waystom.github.io/pcb-stencil-review/) · [独立测试板交互报告](https://waystom.github.io/pcb-stencil-review/demo.html) · [仅改丝印的反例](https://waystom.github.io/pcb-stencil-review/silk.html) · [等面积异形开口](https://waystom.github.io/pcb-stencil-review/geometry.html)
+
+工具通过嘉立创 EDA 专业版 CLI 读取已保存工程的副本，也可直接比较 Gerber 文件。比较顶层锡膏开口，根据焊盘信息定位位号和引脚。在本机运行，无需接入大模型或上传工程到演示网站。
+
+| 想确认的问题 | 打开哪份清单 | 测试板 A、B 与模拟制作稿的结果 |
+| --- | --- | --- |
+| 设计改了哪里？ | 本次改版，旧设计 → 新设计 | 6 项变化，涉及移动、改形、分窗、新增和删除 |
+| 哪些开口以前调过？ | 历史制作，旧设计 → 旧制作稿 | R1.1、U1.11 缩小，可跳转到本次改动 |
+| 相对新版，旧制作稿哪里多开或少开？ | 制作稿 → 新版 | 6 项差异，仅制作稿有 8.2145 mm²，仅新版有 5.7099 mm² |
+
+没有制作稿时只生成第一组。**开口几何不能证明实物钢网可以复用。** 测试制作稿由项目构造，尚无打样或印刷结果。
 
 [下载离线演示 HTML](https://raw.githubusercontent.com/Waystom/pcb-stencil-review/main/docs/demo.html) · [独立测试板](hardware/README.md) · [实测记录与边界](docs/validation.md) · [Apache-2.0](LICENSE)
 
@@ -10,11 +20,12 @@
 
 ## 不安装软件，先复核一处开口
 
-下载并用浏览器打开 [docs/demo.html](docs/demo.html)。如果 GitHub 显示源码，请选 **Download raw file**。这个单文件包含图形、清单和复核功能，无需运行服务。输入来自自建测试板，旧制作稿是模拟数据。
+直接[打开报告](https://waystom.github.io/pcb-stencil-review/demo.html)，也可下载 [docs/demo.html](docs/demo.html) 在本地浏览。如果 GitHub 显示源码，请选 **Download raw file**。这个单文件包含图形、清单和复核功能，无需运行服务。输入来自自建测试板，旧制作稿是模拟数据。
 
 1. 点 **U1.11**。旧版整窗变成四窗。逐层切换，核对开口总面积从 31.2257 降至 22.8025 mm²，减少 26.975%。
 2. 点 **历史调整**。同一个焊盘在模拟制作稿中只缩小了 16.703%。点 **本次改动** 回到四窗，两个百分比都以旧设计为基准。
-3. 填写复核备注，标为已复核。选择 **导出报告** 可保存带勾选状态和备注的离线 HTML、CSV 清单或完整 JSON。分享前请检查报告中的文件名、几何数据和备注。
+3. 切到 **制作稿 → 新版**，点 **U1.11**。差集里，琥珀色十字是仅制作稿开口的部分，薄荷色边缘是仅新版开口的部分。两者分别为 3.9801 和 0.7727 mm²。切换叠加、差集、单层时保留当前缩放和平移。
+4. 填写复核备注，标为已复核。选择 **导出报告** 可保存带勾选状态和备注的离线 HTML、CSV 清单或完整 JSON。分享前请检查报告中的文件名、几何数据和备注。
 
 ## 用图形界面导入自己的设计
 
@@ -54,6 +65,7 @@ py -m venv .venv
 | --- | --- | --- |
 | 独立测试板 | A → B | 21 → 24 个开口，16 个不变，归并为 6 项差异。另列模拟制作稿 2 项 |
 | 仅改丝印 | A → S | 21 个开口全部相同 |
+| 仅改丝印＋模拟稿 | A → S，附模拟制作稿 | 设计差异为 0，制作稿与 S 仍有 2 项差异，仅 S 有 5.7431 mm² |
 | 合窗验证 | B → A | U1.11 四窗合成一窗，R1 两个焊盘位移反向 |
 | 异形开口（合成） | geometry-A → geometry-B | 6 → 9 个开口，5 项差异。等面积旋转六边形报改形，圆形闪绘改写为圆弧整圆保持不变 |
 
@@ -102,6 +114,6 @@ ruff format --check stencil_review tests tools
 python tools/build_demo.py
 ~~~
 
-`tools/build_demo.py` 从公开样例生成说明图和离线演示。欢迎在 [Issues](https://github.com/Waystom/pcb-stencil-review/issues) 提交已脱敏的最小反例。
+`tools/build_demo.py` 从公开样例生成说明图及三份离线演示。欢迎在 [Issues](https://github.com/Waystom/pcb-stencil-review/issues) 提交已脱敏的最小反例。
 
 [嘉立创 EDA 工具生态赛道](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · #嘉立创EDA AI生态热身赛
