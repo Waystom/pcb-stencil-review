@@ -36,7 +36,15 @@ def main(argv=None):
     parser.add_argument(
         "--fail-on-change", action="store_true", help="本次设计有差异时返回退出码 1"
     )
+    parser.add_argument(
+        "--fail-on-production",
+        action="store_true",
+        help="制作稿与新版有差异时返回 1，需要 --history",
+    )
     args = parser.parse_args(argv)
+    if args.fail_on_production and not args.history:
+        print("--fail-on-production 需要 --history 指定旧版制作稿", file=sys.stderr)
+        return 2
     eda = Editor(args.eda)
     try:
         old = load(args.old, eda)
@@ -84,7 +92,10 @@ def main(argv=None):
         print("未提供旧版钢网制作稿，仅比较设计。")
     print("请由工艺人员判断钢网能否复用。")
     print((args.out / "review.html").resolve())
-    return int(args.fail_on_change and bool(design["changes"]))
+    return int(
+        (args.fail_on_change and bool(design["changes"]))
+        or (args.fail_on_production and bool(production["changes"]))
+    )
 
 
 if __name__ == "__main__":

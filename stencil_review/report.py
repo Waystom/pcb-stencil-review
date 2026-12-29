@@ -1,6 +1,8 @@
 """Generate portable JSON and a self-contained local review page."""
 
+import csv
 import json
+from io import StringIO
 from pathlib import Path
 
 from shapely import STRtree, get_parts, union_all
@@ -121,7 +123,7 @@ def evaluate(old, new, history=None, same_origin=False):
 
 def write_report(folder, design, history=None, production=None):
     payload, page = render(design, history, production)
-    return _save(folder, payload, page)
+    return _save(folder, payload, page, checklist(design, history, production))
 
 
 def links(design, history):
@@ -166,10 +168,103 @@ def render(design, history=None, production=None, *, interactive=False):
     return payload, page.replace("__REPORT_JSON__", payload.replace("<", r"\u003c"))
 
 
-def _save(folder, payload, page):
+def _cell(value):
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\n", "\r")) or value.lstrip().startswith(("=", "+", "-", "@"))
+    ):
+        return "'" + value
+    return value
+
+
+def _area(view, c, key):
+    group = c["old_group" if key == "before" else "new_group"]
+    if group is not None:
+        return group["area"]
+    return view[key][c[key]]["area"] if c[key] is not None else None
+
+
+def checklist(design, history=None, production=None):
+    """Match the browser's CSV columns. Numeric cells stay numeric."""
+    output = StringIO(newline="")
+    writer = csv.writer(output, quoting=csv.QUOTE_ALL)
+    columns = [
+        "分组",
+        "旧版",
+        "对比版",
+        "焊盘",
+        "差异",
+        "原开口数",
+        "现开口数",
+        "旧面积 mm²",
+        "新面积 mm²",
+        "面积变化 %",
+        "ΔX mm",
+        "ΔY mm",
+        "人工核实原因",
+        "已复核",
+        "复核备注",
+        "对照组关联项",
+        "仅起始层 mm²",
+        "仅对比层 mm²",
+    ]
+    writer.writerow(columns)
+    crosslinks = links(design, history)
+    for name, side, view, other in [
+        ("本次改版", "design", design, history),
+        ("历史制作", "history", history, design),
+        ("制作稿 → 新版", "production", production, None),
+    ]:
+        if not view:
+            continue
+        prefix = [name, *map(_cell, view["files"])]
+        if not view["changes"]:
+            writer.writerow([*prefix, "", "未发现开口变化", *([""] * (len(columns) - 7)), 0, 0])
+        refs = {}
+        if other is not None:
+            target = "history" if side == "design" else "design"
+            for link in crosslinks:
+                refs.setdefault(link[side], []).append(other["changes"][link[target]]["label"])
+        for i, c in enumerate(view["changes"]):
+            writer.writerow(
+                [
+                    *prefix,
+                    _cell(c["label"]),
+                    c["title"],
+                    len(c["before_ids"]),
+                    len(c["after_ids"]),
+                    _area(view, c, "before"),
+                    _area(view, c, "after"),
+                    c["area_percent"],
+                    *(c["delta"] or (None, None)),
+                    _cell(c["manual"]),
+                    "是" if c["reviewed"] else "否",
+                    _cell(c["note"]),
+                    _cell("、".join(refs.get(i, []))),
+                    c["before_only"]["area"],
+                    c["after_only"]["area"],
+                ]
+            )
+    return "\ufeff" + output.getvalue()
+
+
+def _save(folder, payload, page, table):
     folder.mkdir(parents=True, exist_ok=True)
-    for dest in [folder / "review.json", folder / "review.html"]:
-        if dest.is_symlink() or dest.exists():
-            raise ReviewError(f"{dest} 已存在。请使用 --out 指定新的输出目录")
-    (folder / "review.json").write_text(payload + "\n", encoding="utf-8")
-    (folder / "review.html").write_text(page, encoding="utf-8")
+    created = []
+    try:
+        for name, contents in [
+            ("review.json", payload + "\n"),
+            ("review.csv", table),
+            ("review.html", page),
+        ]:
+            dest = folder / name
+            # Exclusive creation protects pre-existing reports and symlinks, even in concurrent runs.
+            try:
+                with dest.open("x", encoding="utf-8", newline="") as f:
+                    created.append(dest)
+                    f.write(contents)
+            except FileExistsError as exc:
+                raise ReviewError(f"{dest} 已存在。请使用 --out 指定新的输出目录") from exc
+    except (OSError, ValueError):
+        for created_file in created:
+            created_file.unlink(missing_ok=True)
+        raise
