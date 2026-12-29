@@ -69,8 +69,8 @@ def test_reject_incomplete_or_unsupported_artwork(bad):
 def test_curved_outline_and_compound_stress_case():
     from stencil_review.ui import sample
 
-    design, history = sample("geometry")
-    assert history is None
+    design, history, production = sample("geometry")
+    assert history is None and production is None
     assert design["bounds"] == [0, 0, 30, 18]
     assert len(design["before"]) == 6 and len(design["after"]) == 9
     assert design["unchanged"] == 1

@@ -19,22 +19,11 @@ from .__main__ import _editor_default
 from .editor import Editor
 from .gerber import MAX_BYTES, ReviewError, parse
 from .inputs import load
-from .report import render, section, serialize
-from .review import compare
+from .report import evaluate, render, serialize
 
 FIXTURES = Path(__file__).with_name("fixtures")
 MAX_REQUEST = 64 * 1024 * 1024
 ALLOWED = {".gtp", ".gko", ".json", ".zip", ".eprj3", ".epcb2", ".esch2", ".ecfg"}
-
-
-def evaluate(old, new, history=None, same_origin=False):
-    design = section(compare(old, new, same_origin=same_origin), old, new)
-    previous = None
-    if history is not None:
-        previous = section(
-            compare(old, history, history=True, same_origin=same_origin), old, history
-        )
-    return design, previous
 
 
 def sample(name):
@@ -45,6 +34,10 @@ def sample(name):
         return evaluate(fixture("geometry-A"), fixture("geometry-B"))
     if name == "silk":
         return evaluate(fixture("coupon-A"), fixture("coupon-S"))
+    if name == "history-only":
+        demo = fixture("simulated-factory")
+        demo.name = "模拟制作稿 · A"
+        return evaluate(fixture("coupon-A"), fixture("coupon-S"), demo)
     if name == "reverse":
         return evaluate(fixture("coupon-B"), fixture("coupon-A"))
     if name != "board":

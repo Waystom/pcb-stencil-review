@@ -11,8 +11,7 @@ from shapely.errors import GEOSException
 
 from .editor import Editor
 from .inputs import load
-from .report import links, section, write_report
-from .review import compare
+from .report import evaluate, links, write_report
 
 
 def _editor_default():
@@ -42,14 +41,10 @@ def main(argv=None):
     try:
         old = load(args.old, eda)
 
-        def review(path, is_history=False):
-            candidate = load(path, eda)
-            diff = compare(old, candidate, same_origin=args.same_origin, history=is_history)
-            return section(diff, old, candidate)
-
-        design = review(args.new)
-        history = review(args.history, True) if args.history else None
-        write_report(args.out, design, history)
+        new = load(args.new, eda)
+        artwork = load(args.history, eda) if args.history else None
+        design, history, production = evaluate(old, new, artwork, args.same_origin)
+        write_report(args.out, design, history, production)
     except (
         OSError,
         ValueError,
@@ -79,6 +74,11 @@ def main(argv=None):
         labels = [design["changes"][i]["label"] for i in sorted({x["design"] for x in related})]
         print(
             f"其中 {len(labels)} 项涉及历史调整过的旧版开口，请交叉核对。", "、".join(labels[:20])
+        )
+    if production:
+        print(
+            f"制作稿 → 新版 · {len(production['changes'])} 项差异，"
+            f"仅制作稿 {production['before_only_area']:.4f} mm²，仅新版 {production['after_only_area']:.4f} mm²"
         )
     if not history:
         print("未提供旧版钢网制作稿，仅比较设计。")

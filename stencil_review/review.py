@@ -179,6 +179,11 @@ def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Revi
         pads = old.pads  # historical artwork is interpreted in the old design frame
     before = _annotate([set_precision(g, GRID) for g in old.shapes], old.pads)
     after = _annotate(after_shapes, pads)
+    return match(before, after, basis, shift)
+
+
+def match(before: list[Opening], after: list[Opening], basis: str, shift: XY) -> Review:
+    """Compare two already registered sets without reassigning pads or moving them twice."""
     left, right = set(range(len(before))), set(range(len(after)))
     changes = []
     # Physical equality takes priority over component renumbering.
@@ -202,15 +207,18 @@ def compare(old: Board, new: Board, *, same_origin=False, history=False) -> Revi
         matched = common.get(key, ())
         i = sorted(lkeys[key] + [a for a, _ in matched])
         j = sorted(rkeys[key] + [b for _, b in matched])
-        if not i or not j:
-            continue
         if max(len(i), len(j)) < 2:
             continue
         old_members = tuple(before[k] for k in i)
         new_members = tuple(after[k] for k in j)
-        a = Opening(union_all([o.geometry for o in old_members]), key)
-        b = Opening(union_all([o.geometry for o in new_members]), key)
-        kind = "split" if len(i) == 1 else "merged" if len(j) == 1 else "repartitioned"
+        a = Opening(union_all([o.geometry for o in old_members]), key) if i else None
+        b = Opening(union_all([o.geometry for o in new_members]), key) if j else None
+        if not i or not j:
+            kind = "added" if j else "removed"
+        elif len(i) == len(j) and _compare(a, b).kind == "moved":
+            kind = "moved"
+        else:
+            kind = "split" if len(i) == 1 else "merged" if len(j) == 1 else "repartitioned"
         changes.append(Change(kind, a, b, old_members, new_members))
         left.difference_update(i)
         right.difference_update(j)

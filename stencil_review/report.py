@@ -3,10 +3,10 @@
 import json
 from pathlib import Path
 
-from shapely import get_parts
+from shapely import STRtree, get_parts, union_all
 
 from .gerber import ReviewError
-from .review import KINDS, Review
+from .review import KINDS, Review, alignment, compare, difference, match
 
 
 def _path(geom):
@@ -33,7 +33,18 @@ def _detail(opening):
     }
 
 
-def _change(c, before, after):
+def _uncovered(opening, opposite):
+    """Subtract the entire opposite layer, even for overlapping pads with different IDs."""
+    if opening is None:
+        return {"area": 0.0, "path": ""}
+    geom = opening.geometry
+    hits = opposite.query(geom, predicate="intersects")
+    if len(hits):
+        geom = geom.difference(union_all(opposite.geometries.take(hits)))
+    return {"area": round(geom.area, 9), "path": _path(geom) if not geom.is_empty else ""}
+
+
+def _change(c, before, after, old_index, new_index):
     old = c.before_members or ((c.before,) if c.before else ())
     new = c.after_members or ((c.after,) if c.after else ())
     left = [before[id(o)] for o in old]
@@ -48,6 +59,8 @@ def _change(c, before, after):
         "reviewed": False,
         "note": "",
         "delta": c.delta,
+        "before_only": _uncovered(c.before, new_index),
+        "after_only": _uncovered(c.after, old_index),
         "area_delta": round(b - a, 9),
         "area_percent": round(100 * (b - a) / a, 3) if a else None,
         "before": left[0] if len(left) == 1 else None,
@@ -62,6 +75,9 @@ def _change(c, before, after):
 def section(review: Review, old, new):
     before = {id(o): i for i, o in enumerate(review.before)}
     after = {id(o): i for i, o in enumerate(review.after)}
+    old_index = STRtree([o.geometry for o in review.before])
+    new_index = STRtree([o.geometry for o in review.after])
+    changes = [_change(c, before, after, old_index, new_index) for c in review.changes]
     return {
         "files": [old.name, new.name],
         "basis": review.basis,
@@ -69,14 +85,42 @@ def section(review: Review, old, new):
         "unchanged": review.unchanged,
         "before": [_detail(o) for o in review.before],
         "after": [_detail(o) for o in review.after],
-        "changes": [_change(c, before, after) for c in review.changes],
+        "changes": changes,
+        "before_only_area": round(sum(c["before_only"]["area"] for c in changes), 9),
+        "after_only_area": round(sum(c["after_only"]["area"] for c in changes), 9),
         "outline": _path(old.outline) if old.outline is not None else None,
         "bounds": list(old.outline.bounds) if old.outline is not None else None,
     }
 
 
-def write_report(folder, design, history=None):
-    payload, page = render(design, history)
+def evaluate(old, new, history=None, same_origin=False):
+    """Use the old design as the single coordinate system for all three comparisons."""
+    revision = compare(old, new, same_origin=same_origin)
+    design = section(revision, old, new)
+    if history is None:
+        return design, None, None
+    factory = compare(old, history, history=True, same_origin=same_origin)
+    previous = section(factory, old, history)
+    offset = difference(revision.offset, factory.offset)
+    if (history.anchors and new.anchors) or (
+        history.outline is not None and new.outline is not None
+    ):
+        _, direct = alignment(history, new, False)
+        if direct != offset:
+            raise ReviewError("制作稿与新版的共同基准和旧版对齐结果冲突")
+    if not factory.after and not revision.after:
+        raise ReviewError("制作稿和新版均无开口，请核实输入层")
+    final = match(factory.after, revision.after, "统一到旧版坐标", offset)
+    # Artwork and design already have old-frame coordinates. Use its outline as well.
+    actual = section(final, old, new)
+    actual["files"][0] = history.name
+    actual["input_offsets"] = [factory.offset, revision.offset]
+    actual["input_bases"] = [factory.basis, revision.basis]
+    return design, previous, actual
+
+
+def write_report(folder, design, history=None, production=None):
+    payload, page = render(design, history, production)
     return _save(folder, payload, page)
 
 
@@ -98,19 +142,20 @@ def links(design, history):
     return matches
 
 
-def serialize(design, history=None):
+def serialize(design, history=None, production=None):
     result = {
-        "schema": 2,
+        "schema": 3,
         "unit": "mm",
         "design": design,
         "history": history,
+        "production": production,
         "links": links(design, history),
     }
     return json.dumps(result, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 
-def render(design, history=None, *, interactive=False):
-    payload = serialize(design, history)
+def render(design, history=None, production=None, *, interactive=False):
+    payload = serialize(design, history, production)
 
     def source(name):
         return Path(__file__).with_name(name).read_text(encoding="utf-8")

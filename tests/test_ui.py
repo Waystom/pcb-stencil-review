@@ -33,7 +33,7 @@ def zip_bytes(rev):
 
 
 def test_example_cases_and_offline_html():
-    design, history = sample("board")
+    design, history, production = sample("board")
     assert len(design["changes"]) == 6
     assert len(history["changes"]) == 2 and "模拟" in history["files"][1]
     assert sample("silk")[0]["unchanged"] == 21
@@ -41,18 +41,19 @@ def test_example_cases_and_offline_html():
     with pytest.raises(ReviewError):
         sample("unknown")
     design["files"][0] = history["files"][0] = "__LOCAL_MODE__<top>"
-    payload, html = render(design, history)
+    payload, html = render(design, history, production)
     assert 'data-app="false"' in html and "__SCRIPT__" not in html and "__STYLES__" not in html
     assert "__LOCAL_MODE__" in html and "<top>" not in html
     assert json.loads(payload)["design"]["files"][0] == "__LOCAL_MODE__<top>"
 
 
 def test_manifest_and_zip_import():
-    design, history = compare_uploads(
+    design, history, production = compare_uploads(
         {"old": trio("A"), "new": trio("B"), "history": [file("old.zip", zip_bytes("A"))]},
         "unused",
     )
     assert design == sample("board")[0]
+    assert production["changes"] == design["changes"]
     assert not history["changes"] and history["unchanged"] == 21
 
 
@@ -60,10 +61,10 @@ def test_manual_origin_must_be_explicit():
     a = [item for item in trio("A") if item["name"].endswith(".GTP")]
     with pytest.raises(ReviewError, match="共同定位"):
         compare_uploads({"old": a, "new": a, "same_origin": "false"}, "unused")
-    result, _ = compare_uploads({"old": a, "new": a, "same_origin": True}, "unused")
+    result, _, _ = compare_uploads({"old": a, "new": a, "same_origin": True}, "unused")
     assert "手动" in result["basis"]
     with_frame = [item for item in trio("A") if not item["name"].endswith(".json")]
-    result, _ = compare_uploads({"old": with_frame, "new": with_frame}, "unused")
+    result, _, _ = compare_uploads({"old": with_frame, "new": with_frame}, "unused")
     assert result["basis"] == "闭合板框" and result["unchanged"] == 21
 
 
@@ -110,7 +111,7 @@ def test_folder_import_preserves_relative_structure_and_cleans_up(monkeypatch):
         return zip_bytes("A"), []
 
     monkeypatch.setattr("stencil_review.ui.Editor.read", read)
-    result, _ = compare_uploads({"old": uploads, "new": trio("S")}, "unused")
+    result, _, _ = compare_uploads({"old": uploads, "new": trio("S")}, "unused")
     assert result["unchanged"] == 21 and not saved[0].exists()
 
 
@@ -157,7 +158,7 @@ def test_loopback_server_origins_and_errors():
 def test_links_use_shared_old_opening_not_names():
     from stencil_review.report import links
 
-    d, h = sample("board")
+    d, h, _ = sample("board")
     matches = links(d, h)
     assert {d["changes"][x["design"]]["label"] for x in matches} == {"R1.1", "U1.11"}
     for x in matches:

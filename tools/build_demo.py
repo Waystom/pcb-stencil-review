@@ -116,6 +116,6 @@ def preview(design, history):
 
 
 if __name__ == "__main__":
-    design, history = sample("board")
+    design, history, production = sample("board")
     (DOCS / "preview.svg").write_text(preview(design, history), encoding="utf-8")
-    (DOCS / "demo.html").write_text(render(design, history)[1], encoding="utf-8")
+    (DOCS / "demo.html").write_text(render(design, history, production)[1], encoding="utf-8")
