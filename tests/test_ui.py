@@ -171,3 +171,31 @@ def test_links_use_shared_old_opening_not_names():
     h["before"].reverse()
     with pytest.raises(ReviewError, match="旧版数据"):
         links(d, h)
+
+
+@pytest.mark.parametrize(
+    ("filename", "case"),
+    [("demo", "board"), ("silk", "history-only"), ("geometry", "geometry")],
+)
+def test_published_examples_have_current_viewer_and_evidence(filename, case):
+    """Catch stale embedded UI even when the changed viewer is only used offline."""
+    html = (ROOT / "docs" / f"{filename}.html").read_text(encoding="utf-8")
+    payload, fresh = render(*sample(case))
+    marker = '<script type="application/json" id="data">'
+    head, rest = html.split(marker)
+    raw, tail = rest.split("</script>", 1)
+    assert fresh.startswith(head + marker) and fresh.endswith("</script>" + tail)
+    actual, expected = json.loads(raw), json.loads(payload)
+    assert actual["schema"] == expected["schema"]
+    assert actual["links"] == expected["links"]
+    for key in ("design", "history", "production"):
+        got, want = actual[key], expected[key]
+        if want is None:
+            assert got is None
+            continue
+        assert got["files"] == want["files"] and got["unchanged"] == want["unchanged"]
+        for field in ("before_only_area", "after_only_area"):
+            assert got[field] == pytest.approx(want[field], abs=2e-6)
+        assert [(c["label"], c["kind"]) for c in got["changes"]] == [
+            (c["label"], c["kind"]) for c in want["changes"]
+        ]

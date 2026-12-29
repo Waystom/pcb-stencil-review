@@ -1,0 +1,2128 @@
+<!doctype html>
+<html lang="zh-CN" data-app="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<title>钢网开口复核助手 · Stencil Review</title>
+<style>:root {
+  --green: #086d5b;
+  --ink: #162d37;
+  --dim: #5b6e79;
+  --line: #dce4e7;
+  --tint: #e7f6f1;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --mint: #50e4c3;
+  --amber: #ffb74f;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f1f4f5;
+  color: var(--ink);
+  font:
+    14px/1.52 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft Yahei',
+    'Noto Sans CJK SC',
+    sans-serif;
+}
+[hidden],
+html[data-app='false'] .local,
+.symbols {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+}
+h1 span {
+  display: block;
+  font: 600 10px/1.3 var(--mono);
+  letter-spacing: 0.18em;
+  color: #60717b;
+  margin-top: 4px;
+}
+h2 {
+  font-size: 17px;
+}
+h3 {
+  font-size: 14px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+select {
+  background: #fff;
+  border: 1px solid #d6dfe2;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.13s;
+}
+button {
+  font-weight: 550;
+}
+select {
+  padding: 0 8px;
+}
+button:hover,
+select:hover {
+  background: #f0f6f5;
+}
+button:disabled,
+select:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+button svg,
+strong svg,
+label svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+button svg + span,
+button svg:not(:last-child) {
+  margin-right: 6px;
+}
+button svg + span {
+  margin: 0;
+}
+button .down {
+  margin: 0 -4px 0 7px;
+  width: 14px;
+}
+:focus-visible {
+  outline: 3px solid #3ac5ac;
+  outline-offset: 1px;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.primary:hover {
+  background: #045950;
+}
+.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--dim);
+  padding: 0 8px;
+}
+header,
+.brand,
+.context,
+.case,
+.tabs,
+.heading,
+.actions,
+.filters,
+.bar,
+.seg,
+.tools,
+.datum,
+.legend,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 0 clamp(16px, 2.5vw, 46px);
+  height: 70px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  gap: 11px;
+}
+.spacer {
+  flex: 1;
+}
+.status {
+  font-size: 12px;
+  color: var(--dim);
+  padding-right: 19px;
+  border-right: 1px solid var(--line);
+}
+.status:before,
+#basis:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #159b77;
+  vertical-align: 2px;
+  margin-right: 7px;
+}
+.dropdown {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: 43px;
+  width: 183px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 8px 32px #13232c22;
+  z-index: 3;
+}
+.menu button {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  font-weight: 500;
+}
+.menu b {
+  font: 600 12px var(--mono);
+  color: var(--dim);
+}
+main {
+  width: 100%;
+  max-width: 1920px;
+  margin: auto;
+  padding: 0 clamp(16px, 2.5vw, 46px);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 70px);
+  min-height: 621px;
+}
+.context {
+  justify-content: space-between;
+  min-height: 78px;
+}
+.case {
+  min-width: 0;
+  gap: 14px;
+}
+.filename {
+  font: 650 clamp(16px, 1.55vw, 23px) / 1.45 var(--mono);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  letter-spacing: -0.035em;
+}
+.filename span {
+  color: #80959f;
+  margin: 0 10px;
+  font-weight: 400;
+}
+#sample {
+  font-size: 12px;
+  background: transparent;
+  border-color: #cad6d9;
+  height: 29px;
+  color: #4c646e;
+  border-radius: 6px;
+}
+.tabs {
+  gap: 4px;
+}
+.tabs button {
+  border-color: transparent;
+  color: var(--dim);
+  background: none;
+  padding: 0 12px;
+  font-weight: 500;
+}
+.tabs button:hover {
+  color: var(--green);
+}
+.tabs button[aria-pressed='true'] {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #1934380b;
+  color: var(--green);
+  font-weight: 650;
+}
+.tabs b,
+#total {
+  background: #e3e9ec;
+  border-radius: 5px;
+  font: 600 12px/20px var(--mono);
+  min-width: 20px;
+  margin-left: 8px;
+  text-align: center;
+}
+.tabs [aria-pressed='true'] b,
+#total {
+  background: #dff2eb;
+  color: var(--green);
+}
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) clamp(349px, 30vw, 465px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.stage,
+aside {
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 3px #15313d09;
+}
+.stage {
+  background: #101f2e;
+  color: #e0edf5;
+  min-width: 0;
+}
+.bar,
+.datum {
+  padding: 0 19px;
+  background: #192b3b;
+}
+.bar {
+  min-height: 59px;
+  border-bottom: 1px solid #304455;
+}
+.bar strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 10px;
+  font-weight: 550;
+}
+.bar strong svg {
+  color: #8daabd;
+}
+.bar button {
+  height: 30px;
+  color: #b6c9d5;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  font-size: 13px;
+  padding: 0 13px;
+  font-weight: 500;
+}
+.seg,
+.tools {
+  gap: 0;
+}
+.seg {
+  background: #10202f;
+  border: 1px solid #344859;
+  padding: 2px;
+  border-radius: 7px;
+}
+.bar button:hover,
+.bar button[aria-pressed='true'] {
+  color: white;
+  background: #385166;
+}
+.bar button[aria-pressed='true'] {
+  box-shadow: 0 1px 2px #0e1e2a66;
+}
+.tools button {
+  font-size: 19px;
+  width: 28px;
+  padding: 0;
+}
+.tools #zoom {
+  font: 500 12px var(--mono);
+  min-width: 53px;
+}
+#fitAll {
+  padding: 0 6px;
+}
+.viewport {
+  flex: 1;
+  position: relative;
+  background:
+    radial-gradient(#33485a 0.8px, transparent 0.95px) center/18px 18px,
+    #101f2e;
+  min-height: 0;
+}
+#board {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+#board:active {
+  cursor: grabbing;
+}
+#board path {
+  vector-effect: non-scaling-stroke;
+  fill-rule: evenodd;
+  stroke-linejoin: round;
+}
+.outline {
+  fill: #1e43524a;
+  stroke: #8daebe;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.fixed {
+  fill: #708897;
+  stroke: #93a9b5;
+  stroke-width: 0.7;
+}
+.old,
+.new {
+  cursor: pointer;
+  stroke-width: 1.7;
+}
+.old {
+  stroke: var(--amber);
+  stroke-dasharray: 4 2.5;
+  fill: #ffb74f34;
+}
+.new {
+  stroke: var(--mint);
+  fill: #26dabc84;
+}
+.old:hover,
+.new:hover {
+  stroke: #fff;
+  stroke-width: 2.3;
+}
+#board .faint {
+  opacity: 0.25;
+}
+.legend,
+.axes,
+#scale,
+#explain {
+  pointer-events: none;
+  position: absolute;
+  font-size: 12px;
+  color: #b8cbd8;
+}
+.legend {
+  left: 20px;
+  top: 15px;
+  gap: 16px;
+  background: #101f2ee8;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: #7f95a2;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+[data-side='old'] i {
+  border: 1.5px dashed var(--amber);
+  background: #ffb74f36;
+}
+[data-side='new'] i {
+  border: 1px solid var(--mint);
+  background: #26dabc84;
+}
+.axes {
+  bottom: 11px;
+  left: 17px;
+  color: #8faabc;
+  font-size: 10px;
+  line-height: 0;
+}
+.axes text {
+  fill: currentColor;
+}
+#scale {
+  bottom: 20px;
+  right: 21px;
+  font: 12px var(--mono);
+  text-align: center;
+  white-space: nowrap;
+}
+#scale:after {
+  display: block;
+  content: '';
+  border: solid #93aebb;
+  border-width: 0 1px 1px;
+  height: 5px;
+}
+#explain {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 14px;
+  background: #223b4e;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #effbff;
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.datum {
+  min-height: 40px;
+  font-size: 12px;
+  color: #b0c4d1;
+  border-top: 1px solid #2c4253;
+}
+#basis:before {
+  background: var(--mint);
+}
+#dimensions {
+  font-family: var(--mono);
+}
+aside {
+  background: white;
+  border: 1px solid var(--line);
+  padding-top: 17px;
+}
+aside .heading,
+.filters,
+.summary,
+.track {
+  margin: 0 18px;
+}
+.heading {
+  gap: 8px;
+}
+#total {
+  margin: 0;
+  padding: 0 5px;
+}
+#progress,
+.foot,
+#numbers,
+.confirm {
+  font-size: 13px;
+  color: var(--dim);
+}
+.track {
+  height: 3px;
+  background: #e8efef;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 11px;
+  flex: none;
+}
+#fill {
+  height: 100%;
+  background: #079978;
+  transition: width 0.2s;
+}
+.summary {
+  margin-top: 11px;
+  line-height: 1.65;
+}
+.summary b {
+  color: var(--ink);
+  font-family: var(--mono);
+}
+.filters {
+  margin-top: 14px;
+  margin-bottom: 13px;
+  gap: 8px;
+  font-size: 13px;
+}
+.filters label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d6dfe2;
+  padding-left: 9px;
+  border-radius: 7px;
+  color: #84959e;
+}
+.filters input {
+  height: 33px;
+  max-width: 100%;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+.filters label:focus-within {
+  border-color: var(--green);
+}
+.filters select {
+  height: 35px;
+  max-width: 48%;
+}
+#rows {
+  overflow: auto;
+  flex: 1;
+  min-height: 63px;
+  border-top: 1px solid #e7edef;
+  scrollbar-width: thin;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid #edf1f2;
+  border-left: 3px solid transparent;
+  min-height: clamp(52px, 7.55vh, 72px);
+}
+.row:hover {
+  background: #f7fafa;
+}
+.row.active {
+  background: #edf8f4;
+  border-left-color: #078369;
+}
+.row button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  height: auto;
+  border-radius: 4px;
+}
+.row .target {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  align-content: center;
+  text-align: left;
+  align-self: stretch;
+}
+.row .target b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 650 15px var(--mono);
+}
+.target small {
+  font: 12px/1.5 var(--mono);
+  color: #607482;
+  grid-column: 1/-1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.target small.warn {
+  color: #955218;
+}
+.target span,
+.chip {
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-weight: 550;
+  background: #f4ebfc;
+  color: #77449d;
+}
+.target .moved {
+  background: #e9f2ff;
+  color: #285eaa;
+}
+.target .reshaped,
+.target .moved_reshaped {
+  background: #fff1da;
+  color: #8c5713;
+}
+.target .added {
+  background: #dcf6e9;
+  color: #116747;
+}
+.target .removed {
+  background: #fee8e9;
+  color: #a23643;
+}
+.mark {
+  height: 28px !important;
+  min-width: 22px;
+}
+.mark span {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.4px solid #adc0c6;
+  border-radius: 50%;
+  color: transparent;
+}
+.mark:hover span {
+  border-color: var(--green);
+}
+.mark[aria-pressed='true'] span {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.mark svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.5;
+}
+.row > svg {
+  width: 15px;
+  height: 15px;
+  stroke: #a2b1b8;
+  stroke-width: 1.8;
+  fill: none;
+}
+.foot {
+  border-top: 1px solid #e5eaed;
+  text-align: center;
+  padding: 11px 10px;
+  background: #fbfcfc;
+  font-size: 12px;
+}
+#detail {
+  flex: none;
+  max-height: 53%;
+  overflow: auto;
+  box-shadow: 0 -4px 9px #1b444709;
+  border-top: 1px solid #cee2df;
+  padding: 10px 18px 14px;
+  background: #fbfdfd;
+}
+#detail h3 {
+  overflow-wrap: anywhere;
+}
+#detail .quiet {
+  height: 26px;
+}
+table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+  margin: 5px 0 9px;
+}
+th,
+td {
+  text-align: right;
+  padding: 3px 0;
+  font-family: var(--mono);
+}
+th {
+  color: var(--dim);
+  font-weight: 400;
+}
+th:first-child {
+  text-align: left;
+}
+#detail .actions button {
+  height: 32px;
+  font-size: 13px;
+  flex: 1;
+  padding: 0 4px;
+}
+.note {
+  font-size: 12px;
+  color: #845013;
+  background: #fff3de;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 7px 0;
+}
+.empty {
+  text-align: center;
+  padding: 40px 14px;
+  color: var(--dim);
+}
+.empty b {
+  display: block;
+  font-size: 16px;
+  margin: 10px 0;
+  color: var(--green);
+}
+footer {
+  min-height: 43px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #667c87;
+}
+dialog {
+  border: 0;
+  box-shadow: 0 20px 80px #0b25283d;
+  border-radius: 15px;
+  padding: 22px 25px 26px;
+  max-width: min(570px, 94vw);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0d253275;
+}
+dialog p {
+  color: var(--dim);
+  margin: 8px 0 19px;
+  line-height: 1.75;
+  font-size: 13px;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 11px;
+  margin: 9px 0;
+  border: 1px dashed #becfd2;
+  background: #f7fafa;
+  border-radius: 8px;
+}
+.slot div {
+  flex: 1;
+  min-width: 0;
+}
+.slot small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+}
+.slot button {
+  padding: 0 8px;
+  font-size: 12px;
+  height: 31px;
+}
+.slot.drag {
+  background: var(--tint);
+  border-color: var(--green);
+}
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 17px 0;
+}
+.confirm input {
+  accent-color: var(--green);
+}
+.actions small {
+  color: var(--dim);
+}
+.error {
+  padding: 8px 12px;
+  background: #fff0ee;
+  color: #99362e;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #122e36;
+  color: #fff;
+}
+@media (max-width: 1000px) {
+  .workspace {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 333px;
+  }
+  .bar {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .bar strong {
+    margin-right: 4px;
+    font-size: 13px;
+  }
+  .seg button {
+    padding: 0 9px;
+  }
+  #dimensions {
+    font-size: 11px;
+  }
+  .datum {
+    padding: 0 12px;
+  }
+  .filename {
+    font-size: 16px;
+  }
+  .context {
+    min-height: 66px;
+  }
+  .status {
+    display: none;
+  }
+}
+@media (max-width: 830px) {
+  header {
+    height: 60px;
+    padding: 0 12px;
+    gap: 7px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand > svg {
+    width: 30px;
+  }
+  h1 {
+    font-size: 15px;
+  }
+  h1 span {
+    font-size: 9px;
+  }
+  #how span,
+  #save span,
+  #save .down,
+  footer span + span,
+  .bar strong svg {
+    display: none;
+  }
+  header button {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  #how svg,
+  #save svg {
+    margin: 0;
+  }
+  #save svg {
+    margin-right: 5px;
+  }
+  main {
+    height: auto;
+    min-height: 0;
+    padding: 0 12px;
+  }
+  .context {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 0 10px;
+  }
+  .case {
+    justify-content: space-between;
+  }
+  .tabs button {
+    height: 33px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    height: clamp(340px, 55dvh, 590px);
+  }
+  .bar {
+    min-height: 47px;
+  }
+  .datum {
+    min-height: 34px;
+    font-size: 11px;
+  }
+  .legend {
+    top: 8px;
+    left: 9px;
+  }
+  .axes {
+    left: 7px;
+    bottom: 7px;
+  }
+  aside {
+    padding-top: 13px;
+  }
+  #rows {
+    max-height: 340px;
+  }
+  #detail {
+    order: 0;
+    max-height: none;
+  }
+  .row {
+    min-height: 54px;
+  }
+  .filters {
+    margin: 9px 14px;
+  }
+  footer {
+    padding: 11px 0;
+  }
+}
+@media (max-width: 495px) {
+  #how {
+    padding: 0 1px;
+  }
+  .brand > svg,
+  #save svg,
+  .bar strong {
+    display: none;
+  }
+  header button {
+    height: 32px;
+    padding: 0 7px;
+  }
+  h1 {
+    font-size: 14px;
+  }
+  .seg button {
+    padding: 0 9px;
+  }
+  .slot {
+    flex-wrap: wrap;
+  }
+  .slot div {
+    flex-basis: 100%;
+  }
+  dialog {
+    padding: 14px;
+  }
+  #explain {
+    bottom: 5px;
+    max-width: 56%;
+    font-size: 11px;
+  }
+  .datum {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  #scale {
+    right: 8px;
+  }
+  .summary {
+    margin-top: 7px;
+  }
+}
+
+#basis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#dimensions {
+  white-space: nowrap;
+}
+#detail table {
+  table-layout: fixed;
+}
+#detail td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 830px) {
+  #detail {
+    order: -1;
+    border-bottom: 1px solid var(--line);
+  }
+}
+.target em {
+  font: 500 11px/15px sans-serif;
+  color: #30736c;
+  border-left: 1px solid #a6c6c1;
+  padding-left: 8px;
+  margin-left: 8px;
+}
+#detail {
+  max-height: 62%;
+}
+#detail .related,
+.noteField {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  height: 29px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+#detail .related {
+  color: var(--green);
+  background: #e5f5ef;
+  text-align: left;
+  border: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#detail .related:hover {
+  background: #d4eee6;
+}
+.noteField {
+  background: white;
+  border: 1px solid #d4dfe4;
+}
+@media (max-width: 830px) {
+  #detail {
+    max-height: none;
+  }
+}
+#waiting {
+  font-size: 13px;
+  background: #e1f4ee;
+  color: var(--green);
+  border-radius: 6px;
+  padding: 10px 13px;
+}
+#simulation {
+  font-size: 12px;
+}
+.context-shape {
+  fill: #59718142;
+  stroke: #658295;
+  stroke-width: 0.75;
+}
+.context-shape[data-index] {
+  cursor: pointer;
+}
+.difference .old {
+  fill: #ffb350da;
+  stroke: #ffca81;
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+.difference .new {
+  fill: #49dbb8e6;
+  stroke: #81ffe2;
+  stroke-width: 1;
+}
+#areaBar {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: absolute;
+  top: 13px;
+  right: 17px;
+  color: #bbccd7;
+  background: #102131ed;
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+#areaBar b:first-of-type {
+  color: var(--amber);
+}
+#areaBar b:last-of-type {
+  color: var(--mint);
+}
+.check-production {
+  display: flex;
+  margin: 18px auto;
+  color: var(--green);
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .bar strong {
+    display: none;
+  }
+  .viewport:has(.difference) .legend {
+    display: none;
+  }
+  .tabs button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 530px) {
+  .tabs {
+    flex-wrap: wrap;
+    gap: 1px;
+  }
+  .tabs button {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .tabs b {
+    margin-left: 4px;
+  }
+  .seg button {
+    padding: 0 6px;
+  }
+  #areaBar {
+    font-size: 11px;
+    gap: 7px;
+    right: 7px;
+    top: 6px;
+  }
+  .tools button {
+    width: 23px;
+  }
+  .tools #zoom {
+    min-width: 40px;
+  }
+  .bar {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 369px) {
+  .tools #zoom {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3v.1"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="import" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 14v6h16v-6"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx=".5"/></symbol>
+ <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+ <rect width="40" height="40" rx="10" fill="#066c5b"/>
+ <path d="M9 11h22v5h-5v-1H14v3h17v11H9v-5h5v1h12v-3H9z" fill="#edfff8"/>
+ <path d="M26 11h5v5h-5zM9 24h5v5H9z" fill="#76f0c4"/></svg>
+ <h1>钢网开口复核助手<span>STENCIL REVIEW</span></h1></div>
+ <div class="spacer"></div>
+ <span class="status" id="status">离线报告</span>
+ <button id="how" class="quiet" aria-label="使用说明"><svg><use href="#help"/></svg><span>使用说明</span></button>
+ <div class="dropdown">
+  <button id="save" aria-expanded="false"><svg><use href="#download"/></svg>导出<span>报告</span><svg class="down"><use href="#chevron"/></svg></button>
+  <div class="menu" id="formats" hidden>
+   <button data-format="html">离线报告 <b>HTML</b></button>
+   <button data-format="csv">复核清单 <b>CSV</b></button>
+   <button data-format="json">完整数据 <b>JSON</b></button>
+  </div>
+ </div>
+ <button class="primary local" id="open"><svg><use href="#import"/></svg>导入文件</button>
+</header>
+<main>
+ <section class="context">
+  <div class="case">
+   <div class="filename" id="title"></div>
+   <select class="local" aria-label="切换示例" id="sample">
+     <option value="board">独立测试板</option><option value="silk">仅改丝印</option><option value="history-only">仅改丝印＋模拟稿</option><option value="reverse">合窗验证</option>
+     <option value="geometry">异形开口（合成）</option><option value="custom" hidden>自选文件</option>
+   </select>
+  </div>
+  <div class="tabs">
+   <button id="design" aria-pressed="true">本次改版 <b></b></button>
+   <button id="history" aria-pressed="false">历史制作<span id="simulation" hidden> · 模拟</span> <b></b></button>
+   <button id="production" aria-pressed="false" hidden>制作稿 → 新版 <b></b></button>
+  </div>
+ </section>
+ <div class="workspace">
+  <section class="stage" aria-label="开口叠图">
+   <div class="bar">
+    <strong><svg><use href="#layers"/></svg>顶层锡膏</strong>
+    <div class="seg">
+     <button data-view="both" aria-pressed="true">叠加</button>
+     <button data-view="diff" aria-pressed="false" title="仅显示两侧不重合的区域">差集</button>
+     <button data-view="old" aria-pressed="false">旧版</button>
+     <button data-view="new" aria-pressed="false">新版</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="tools">
+     <button aria-label="缩小" id="minus">−</button>
+     <button id="zoom" title="重置缩放">100%</button>
+     <button aria-label="放大" id="plus">+</button>
+    </div>
+    <button id="fitAll" title="查看全板 (Esc)" aria-label="查看全板"><svg><use href="#fit"/></svg></button>
+   </div>
+   <div class="viewport">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="顶层锡膏开口对比图"></svg>
+    <div class="legend">
+     <span data-side="old"><i></i><span id="first">旧版</span></span><span data-side="new"><i></i><span id="second">新版</span></span><span id="unchanged"><i></i>未变</span>
+    </div>
+    <div id="areaBar" hidden></div>
+    <div id="explain" hidden></div>
+    <div id="scale"></div>
+    <div class="axes" aria-hidden="true"><svg width="45" height="46" viewBox="0 0 45 46"><path d="M8 11v27h26m-4-3 4 3-4 3M5 16l3-5 3 5" stroke="currentColor" fill="none"/><text x="5" y="9">Y</text><text x="37" y="41">X</text></svg></div>
+   </div>
+   <div class="datum"><span id="basis"></span><span class="spacer"></span><span id="dimensions"></span></div>
+  </section>
+  <aside>
+   <div class="heading"><h2>差异清单</h2><span id="total"></span><div class="spacer"></div><span id="progress"></span></div>
+   <div class="track"><div id="fill"></div></div>
+   <div class="summary" id="numbers"></div>
+   <div class="filters">
+    <label><svg><use href="#magnify"/></svg><input id="query" type="search" aria-label="搜索位号或焊盘" placeholder="搜索位号或焊盘"></label>
+    <select id="kind" aria-label="筛选差异"></select>
+   </div>
+   <div id="rows"></div>
+   <div id="detail" hidden></div>
+   <div class="foot" id="foot">选择一项查看局部叠图与尺寸</div>
+  </aside>
+ </div>
+ <footer><span id="disclaimer">结果供工艺复核使用，钢网能否复用请由工艺人员确认。</span><span>滚轮缩放　拖动平移　↑ ↓ 切换　Esc 全板</span></footer>
+</main>
+<dialog id="guide">
+ <div class="heading"><h2>如何复核钢网开口</h2><span class="spacer"></span><button class="quiet dismiss" aria-label="关闭说明"><svg><use href="#close"/></svg></button></div>
+ <p class="local">导入同一单板已保存的两个版本。可附上旧钢网制作稿，单独核对工厂对旧设计做过的调整。内置示例使用自建测试板和模拟制作稿。</p>
+ <h3>01　核对方向和基准</h3><p>仅比较顶层锡膏。先确认两版同向、没有镜像或拼板。板框及定位点只能校正平移。无基准时须自行核实坐标原点。</p>
+ <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。选择“差集”可看每侧独有区域，按对面整层扣除重合部分。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
+ <h3>03　保留复核记录</h3><p>标有“历史调整”的差异也涉及旧版制作稿改动过的开口。点详情中的关联项可来回核对。“制作稿 → 新版”在旧版坐标系内直接比较两者。即使设计无变化，制作稿仍可能与新版不同。导出文件包含所有结果、备注和勾选状态。切换样例、重新导入或刷新会清空当前改动。未提供焊盘或归属不唯一时请人工核实。零差异仅表示本次输入的开口一致。</p>
+ <button class="primary dismiss">知道了</button>
+</dialog>
+<dialog id="upload" class="local">
+ <form id="sources">
+  <div class="heading"><h2>导入复核文件</h2><span class="spacer"></span><button type="button" class="quiet dismiss" aria-label="关闭导入"><svg><use href="#close"/></svg></button></div>
+  <p>每版可选一个 Gerber ZIP，或一起选择 .GTP、.GKO 板框和可选的 JSON 焊盘清单。嘉立创 EDA 专业版用户可选择含 .eprj3 与 pcb 子目录的可信工程目录。</p>
+  <div id="slots"></div>
+  <label class="confirm"><input type="checkbox" id="origin">缺少共同基准时，我已核实各版本同向、同原点</label>
+  <p class="error" id="error" role="alert" hidden></p>
+  <p id="waiting" role="status" hidden></p>
+  <div class="actions"><small>仅在本机处理 · 总计 ≤ 45 MiB</small><span class="spacer"></span><button type="submit" class="primary" id="run">开始复核</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="data">{"schema":3,"unit":"mm","design":{"files":["geometry-A.json","geometry-B.json"],"basis":"闭合板框","offset":[0.0,0.0],"unchanged":1,"before":[{"ref":"TP4","pin":"1","reason":"","center":[6.0,5.0],"bounds":[3.5,3.0,8.5,7.0],"area":20.0,"path":"M3.500000,-3.000000L3.500000,-7.000000L8.500000,-7.000000L8.500000,-3.000000Z"},{"ref":"TP1","pin":"1","reason":"","center":[6.0,12.5],"bounds":[3.5,10.0,8.5,15.0],"area":19.632981877,"path":"M8.481199,-12.193973L8.472941,-12.133174L8.463194,-12.072595L8.451963,-12.012274L8.439255,-11.952247L8.425078,-11.892550L8.409440,-11.833218L8.392351,-11.774288L8.373820,-11.715796L8.353860,-11.657775L8.332482,-11.600262L8.309699,-11.543291L8.285524,-11.486897L8.259973,-11.431112L8.233061,-11.375972L8.204803,-11.321508L8.175217,-11.267755L8.144322,-11.214743L8.112134,-11.162506L8.078674,-11.111074L8.043962,-11.060480L8.008019,-11.010752L7.970866,-10.961921L7.932526,-10.914017L7.893022,-10.867068L7.852378,-10.821103L7.810618,-10.776149L7.767767,-10.732233L7.723851,-10.689382L7.678897,-10.647622L7.632932,-10.606978L7.585983,-10.567474L7.538079,-10.529134L7.489248,-10.491981L7.439520,-10.456038L7.388926,-10.421326L7.337494,-10.387866L7.285257,-10.355678L7.232245,-10.324783L7.178492,-10.295197L7.124028,-10.266939L7.068888,-10.240027L7.013103,-10.214476L6.956709,-10.190301L6.899738,-10.167518L6.842225,-10.146140L6.784204,-10.126180L6.725712,-10.107649L6.666782,-10.090560L6.607450,-10.074922L6.547753,-10.060745L6.487726,-10.048037L6.427405,-10.036806L6.366826,-10.027059L6.306027,-10.018801L6.245043,-10.012038L6.183911,-10.006774L6.122669,-10.003011L6.061353,-10.000753L6.000000,-10.000000L5.938647,-10.000753L5.877331,-10.003011L5.816089,-10.006774L5.754957,-10.012038L5.693973,-10.018801L5.633174,-10.027059L5.572595,-10.036806L5.512274,-10.048037L5.452247,-10.060745L5.392550,-10.074922L5.333218,-10.090560L5.274288,-10.107649L5.215796,-10.126180L5.157775,-10.146140L5.100262,-10.167518L5.043291,-10.190301L4.986897,-10.214476L4.931112,-10.240027L4.875972,-10.266939L4.821508,-10.295197L4.767755,-10.324783L4.714743,-10.355678L4.662506,-10.387866L4.611074,-10.421326L4.560480,-10.456038L4.510752,-10.491981L4.461921,-10.529134L4.414017,-10.567474L4.367068,-10.606978L4.321103,-10.647622L4.276149,-10.689382L4.232233,-10.732233L4.189382,-10.776149L4.147622,-10.821103L4.106978,-10.867068L4.067474,-10.914017L4.029134,-10.961921L3.991981,-11.010752L3.956038,-11.060480L3.921326,-11.111074L3.887866,-11.162506L3.855678,-11.214743L3.824783,-11.267755L3.795197,-11.321508L3.766939,-11.375972L3.740027,-11.431112L3.714476,-11.486897L3.690301,-11.543291L3.667518,-11.600262L3.646140,-11.657775L3.626180,-11.715796L3.607649,-11.774288L3.590560,-11.833218L3.574922,-11.892550L3.560745,-11.952247L3.548037,-12.012274L3.536806,-12.072595L3.527059,-12.133174L3.518801,-12.193973L3.512038,-12.254957L3.506774,-12.316089L3.503011,-12.377331L3.500753,-12.438647L3.500000,-12.500000L3.500753,-12.561353L3.503011,-12.622669L3.506774,-12.683911L3.512038,-12.745043L3.518801,-12.806027L3.527059,-12.866826L3.536806,-12.927405L3.548037,-12.987726L3.560745,-13.047753L3.574922,-13.107450L3.590560,-13.166782L3.607649,-13.225712L3.626180,-13.284204L3.646140,-13.342225L3.667518,-13.399738L3.690301,-13.456709L3.714476,-13.513103L3.740027,-13.568888L3.766939,-13.624028L3.795197,-13.678492L3.824783,-13.732245L3.855678,-13.785257L3.887866,-13.837494L3.921326,-13.888926L3.956038,-13.939520L3.991981,-13.989248L4.029134,-14.038079L4.067474,-14.085983L4.106978,-14.132932L4.147622,-14.178897L4.189382,-14.223851L4.232233,-14.267767L4.276149,-14.310618L4.321103,-14.352378L4.367068,-14.393022L4.414017,-14.432526L4.461921,-14.470866L4.510752,-14.508019L4.560480,-14.543962L4.611074,-14.578674L4.662506,-14.612134L4.714743,-14.644322L4.767755,-14.675217L4.821508,-14.704803L4.875972,-14.733061L4.931112,-14.759973L4.986897,-14.785524L5.043291,-14.809699L5.100262,-14.832482L5.157775,-14.853860L5.215796,-14.873820L5.274288,-14.892351L5.333218,-14.909440L5.392550,-14.925078L5.452247,-14.939255L5.512274,-14.951963L5.572595,-14.963194L5.633174,-14.972941L5.693973,-14.981199L5.754957,-14.987962L5.816089,-14.993226L5.877331,-14.996989L5.938647,-14.999247L6.000000,-15.000000L6.061353,-14.999247L6.122669,-14.996989L6.183911,-14.993226L6.245043,-14.987962L6.306027,-14.981199L6.366826,-14.972941L6.427405,-14.963194L6.487726,-14.951963L6.547753,-14.939255L6.607450,-14.925078L6.666782,-14.909440L6.725712,-14.892351L6.784204,-14.873820L6.842225,-14.853860L6.899738,-14.832482L6.956709,-14.809699L7.013103,-14.785524L7.068888,-14.759973L7.124028,-14.733061L7.178492,-14.704803L7.232245,-14.675217L7.285257,-14.644322L7.337494,-14.612134L7.388926,-14.578674L7.439520,-14.543962L7.489248,-14.508019L7.538079,-14.470866L7.585983,-14.432526L7.632932,-14.393022L7.678897,-14.352378L7.723851,-14.310618L7.767767,-14.267767L7.810618,-14.223851L7.852378,-14.178897L7.893022,-14.132932L7.932526,-14.085983L7.970866,-14.038079L8.008019,-13.989248L8.043962,-13.939520L8.078674,-13.888926L8.112134,-13.837494L8.144322,-13.785257L8.175217,-13.732245L8.204803,-13.678492L8.233061,-13.624028L8.259973,-13.568888L8.285524,-13.513103L8.309699,-13.456709L8.332482,-13.399738L8.353860,-13.342225L8.373820,-13.284204L8.392351,-13.225712L8.409440,-13.166782L8.425078,-13.107450L8.439255,-13.047753L8.451963,-12.987726L8.463194,-12.927405L8.472941,-12.866826L8.481199,-12.806027L8.487962,-12.745043L8.493226,-12.683911L8.496989,-12.622669L8.499247,-12.561353L8.500000,-12.500000L8.499247,-12.438647L8.496989,-12.377331L8.493226,-12.316089L8.487962,-12.254957Z"},{"ref":"TP5","pin":"1","reason":"","center":[15.0,5.0],"bounds":[12.5,3.0,17.5,7.0],"area":20.0,"path":"M12.500000,-7.000000L17.500000,-7.000000L17.500000,-3.000000L12.500000,-3.000000Z"},{"ref":"TP2","pin":"1","reason":"","center":[15.0,12.5],"bounds":[12.5,10.0,17.5,15.0],"area":19.632981877,"path":"M17.472941,-12.133174L17.463194,-12.072595L17.451963,-12.012274L17.439255,-11.952247L17.425078,-11.892550L17.409440,-11.833218L17.392351,-11.774288L17.373820,-11.715796L17.353860,-11.657775L17.332482,-11.600262L17.309699,-11.543291L17.285524,-11.486897L17.259973,-11.431112L17.233061,-11.375972L17.204803,-11.321508L17.175217,-11.267755L17.144322,-11.214743L17.112134,-11.162506L17.078674,-11.111074L17.043962,-11.060480L17.008019,-11.010752L16.970866,-10.961921L16.932526,-10.914017L16.893022,-10.867068L16.852378,-10.821103L16.810618,-10.776149L16.767767,-10.732233L16.723851,-10.689382L16.678897,-10.647622L16.632932,-10.606978L16.585983,-10.567474L16.538079,-10.529134L16.489248,-10.491981L16.439520,-10.456038L16.388926,-10.421326L16.337494,-10.387866L16.285257,-10.355678L16.232245,-10.324783L16.178492,-10.295197L16.124028,-10.266939L16.068888,-10.240027L16.013103,-10.214476L15.956709,-10.190301L15.899738,-10.167518L15.842225,-10.146140L15.784204,-10.126180L15.725712,-10.107649L15.666782,-10.090560L15.607450,-10.074922L15.547753,-10.060745L15.487726,-10.048037L15.427405,-10.036806L15.366826,-10.027059L15.306027,-10.018801L15.245043,-10.012038L15.183911,-10.006774L15.122669,-10.003011L15.061353,-10.000753L15.000000,-10.000000L14.938647,-10.000753L14.877331,-10.003011L14.816089,-10.006774L14.754957,-10.012038L14.693973,-10.018801L14.633174,-10.027059L14.572595,-10.036806L14.512274,-10.048037L14.452247,-10.060745L14.392550,-10.074922L14.333218,-10.090560L14.274288,-10.107649L14.215796,-10.126180L14.157775,-10.146140L14.100262,-10.167518L14.043291,-10.190301L13.986897,-10.214476L13.931112,-10.240027L13.875972,-10.266939L13.821508,-10.295197L13.767755,-10.324783L13.714743,-10.355678L13.662506,-10.387866L13.611074,-10.421326L13.560480,-10.456038L13.510752,-10.491981L13.461921,-10.529134L13.414017,-10.567474L13.367068,-10.606978L13.321103,-10.647622L13.276149,-10.689382L13.232233,-10.732233L13.189382,-10.776149L13.147622,-10.821103L13.106978,-10.867068L13.067474,-10.914017L13.029134,-10.961921L12.991981,-11.010752L12.956038,-11.060480L12.921326,-11.111074L12.887866,-11.162506L12.855678,-11.214743L12.824783,-11.267755L12.795197,-11.321508L12.766939,-11.375972L12.740027,-11.431112L12.714476,-11.486897L12.690301,-11.543291L12.667518,-11.600262L12.646140,-11.657775L12.626180,-11.715796L12.607649,-11.774288L12.590560,-11.833218L12.574922,-11.892550L12.560745,-11.952247L12.548037,-12.012274L12.536806,-12.072595L12.527059,-12.133174L12.518801,-12.193973L12.512038,-12.254957L12.506774,-12.316089L12.503011,-12.377331L12.500753,-12.438647L12.500000,-12.500000L12.500753,-12.561353L12.503011,-12.622669L12.506774,-12.683911L12.512038,-12.745043L12.518801,-12.806027L12.527059,-12.866826L12.536806,-12.927405L12.548037,-12.987726L12.560745,-13.047753L12.574922,-13.107450L12.590560,-13.166782L12.607649,-13.225712L12.626180,-13.284204L12.646140,-13.342225L12.667518,-13.399738L12.690301,-13.456709L12.714476,-13.513103L12.740027,-13.568888L12.766939,-13.624028L12.795197,-13.678492L12.824783,-13.732245L12.855678,-13.785257L12.887866,-13.837494L12.921326,-13.888926L12.956038,-13.939520L12.991981,-13.989248L13.029134,-14.038079L13.067474,-14.085983L13.106978,-14.132932L13.147622,-14.178897L13.189382,-14.223851L13.232233,-14.267767L13.276149,-14.310618L13.321103,-14.352378L13.367068,-14.393022L13.414017,-14.432526L13.461921,-14.470866L13.510752,-14.508019L13.560480,-14.543962L13.611074,-14.578674L13.662506,-14.612134L13.714743,-14.644322L13.767755,-14.675217L13.821508,-14.704803L13.875972,-14.733061L13.931112,-14.759973L13.986897,-14.785524L14.043291,-14.809699L14.100262,-14.832482L14.157775,-14.853860L14.215796,-14.873820L14.274288,-14.892351L14.333218,-14.909440L14.392550,-14.925078L14.452247,-14.939255L14.512274,-14.951963L14.572595,-14.963194L14.633174,-14.972941L14.693973,-14.981199L14.754957,-14.987962L14.816089,-14.993226L14.877331,-14.996989L14.938647,-14.999247L15.000000,-15.000000L15.061353,-14.999247L15.122669,-14.996989L15.183911,-14.993226L15.245043,-14.987962L15.306027,-14.981199L15.366826,-14.972941L15.427405,-14.963194L15.487726,-14.951963L15.547753,-14.939255L15.607450,-14.925078L15.666782,-14.909440L15.725712,-14.892351L15.784204,-14.873820L15.842225,-14.853860L15.899738,-14.832482L15.956709,-14.809699L16.013103,-14.785524L16.068888,-14.759973L16.124028,-14.733061L16.178492,-14.704803L16.232245,-14.675217L16.285257,-14.644322L16.337494,-14.612134L16.388926,-14.578674L16.439520,-14.543962L16.489248,-14.508019L16.538079,-14.470866L16.585983,-14.432526L16.632932,-14.393022L16.678897,-14.352378L16.723851,-14.310618L16.767767,-14.267767L16.810618,-14.223851L16.852378,-14.178897L16.893022,-14.132932L16.932526,-14.085983L16.970866,-14.038079L17.008019,-13.989248L17.043962,-13.939520L17.078674,-13.888926L17.112134,-13.837494L17.144322,-13.785257L17.175217,-13.732245L17.204803,-13.678492L17.233061,-13.624028L17.259973,-13.568888L17.285524,-13.513103L17.309699,-13.456709L17.332482,-13.399738L17.353860,-13.342225L17.373820,-13.284204L17.392351,-13.225712L17.409440,-13.166782L17.425078,-13.107450L17.439255,-13.047753L17.451963,-12.987726L17.463194,-12.927405L17.472941,-12.866826L17.481199,-12.806027L17.487962,-12.745043L17.493226,-12.683911L17.496989,-12.622669L17.499247,-12.561353L17.500000,-12.500000L17.499247,-12.438647L17.496989,-12.377331L17.493226,-12.316089L17.487962,-12.254957L17.481199,-12.193973Z"},{"ref":"TP3","pin":"1","reason":"","center":[24.0,12.5],"bounds":[21.5,10.334936,26.5,14.665064],"area":16.23798,"path":"M26.500000,-12.500000L25.250000,-10.334936L22.750000,-10.334936L21.500000,-12.500000L22.750000,-14.665064L25.250000,-14.665064Z"},{"ref":"TP6","pin":"1","reason":"","center":[24.0,5.0],"bounds":[22.0,3.0,26.0,7.0],"area":12.565109622,"path":"M25.978353,-4.706539L25.970555,-4.658076L25.961571,-4.609819L25.951404,-4.561798L25.940063,-4.514040L25.927552,-4.466574L25.913881,-4.419431L25.899056,-4.372637L25.883088,-4.326220L25.865986,-4.280210L25.847759,-4.234633L25.828420,-4.189517L25.807979,-4.144890L25.786449,-4.100777L25.763843,-4.057207L25.740174,-4.014204L25.715457,-3.971795L25.689707,-3.930005L25.662939,-3.888860L25.635170,-3.848384L25.606415,-3.808601L25.576693,-3.769537L25.546021,-3.731213L25.514418,-3.693654L25.481902,-3.656882L25.448494,-3.620919L25.414214,-3.585786L25.379081,-3.551506L25.343118,-3.518098L25.306346,-3.485582L25.268787,-3.453979L25.230463,-3.423307L25.191399,-3.393585L25.151616,-3.364830L25.111140,-3.337061L25.069995,-3.310293L25.028205,-3.284543L24.985796,-3.259826L24.942793,-3.236157L24.899223,-3.213551L24.855110,-3.192021L24.810483,-3.171580L24.765367,-3.152241L24.719790,-3.134014L24.673780,-3.116912L24.627363,-3.100944L24.580569,-3.086119L24.533426,-3.072448L24.485960,-3.059937L24.438202,-3.048596L24.390181,-3.038429L24.341924,-3.029445L24.293461,-3.021647L24.244821,-3.015041L24.196034,-3.009631L24.147129,-3.005419L24.098135,-3.002409L24.049082,-3.000602L24.000000,-3.000000L23.950918,-3.000602L23.901865,-3.002409L23.852871,-3.005419L23.803966,-3.009631L23.755179,-3.015041L23.706539,-3.021647L23.658076,-3.029445L23.609819,-3.038429L23.561798,-3.048596L23.514040,-3.059937L23.466574,-3.072448L23.419431,-3.086119L23.372637,-3.100944L23.326220,-3.116912L23.280210,-3.134014L23.234633,-3.152241L23.189517,-3.171580L23.144890,-3.192021L23.100777,-3.213551L23.057207,-3.236157L23.014204,-3.259826L22.971795,-3.284543L22.930005,-3.310293L22.888860,-3.337061L22.848384,-3.364830L22.808601,-3.393585L22.769537,-3.423307L22.731213,-3.453979L22.693654,-3.485582L22.656882,-3.518098L22.620919,-3.551506L22.585786,-3.585786L22.551506,-3.620919L22.518098,-3.656882L22.485582,-3.693654L22.453979,-3.731213L22.423307,-3.769537L22.393585,-3.808601L22.364830,-3.848384L22.337061,-3.888860L22.310293,-3.930005L22.284543,-3.971795L22.259826,-4.014204L22.236157,-4.057207L22.213551,-4.100777L22.192021,-4.144890L22.171580,-4.189517L22.152241,-4.234633L22.134014,-4.280210L22.116912,-4.326220L22.100944,-4.372637L22.086119,-4.419431L22.072448,-4.466574L22.059937,-4.514040L22.048596,-4.561798L22.038429,-4.609819L22.029445,-4.658076L22.021647,-4.706539L22.015041,-4.755179L22.009631,-4.803966L22.005419,-4.852871L22.002409,-4.901865L22.000602,-4.950918L22.000000,-5.000000L22.000602,-5.049082L22.002409,-5.098135L22.005419,-5.147129L22.009631,-5.196034L22.015041,-5.244821L22.021647,-5.293461L22.029445,-5.341924L22.038429,-5.390181L22.048596,-5.438202L22.059937,-5.485960L22.072448,-5.533426L22.086119,-5.580569L22.100944,-5.627363L22.116912,-5.673780L22.134014,-5.719790L22.152241,-5.765367L22.171580,-5.810483L22.192021,-5.855110L22.213551,-5.899223L22.236157,-5.942793L22.259826,-5.985796L22.284543,-6.028205L22.310293,-6.069995L22.337061,-6.111140L22.364830,-6.151616L22.393585,-6.191399L22.423307,-6.230463L22.453979,-6.268787L22.485582,-6.306346L22.518098,-6.343118L22.551506,-6.379081L22.585786,-6.414214L22.620919,-6.448494L22.656882,-6.481902L22.693654,-6.514418L22.731213,-6.546021L22.769537,-6.576693L22.808601,-6.606415L22.848384,-6.635170L22.888860,-6.662939L22.930005,-6.689707L22.971795,-6.715457L23.014204,-6.740174L23.057207,-6.763843L23.100777,-6.786449L23.144890,-6.807979L23.189517,-6.828420L23.234633,-6.847759L23.280210,-6.865986L23.326220,-6.883088L23.372637,-6.899056L23.419431,-6.913881L23.466574,-6.927552L23.514040,-6.940063L23.561798,-6.951404L23.609819,-6.961571L23.658076,-6.970555L23.706539,-6.978353L23.755179,-6.984959L23.803966,-6.990369L23.852871,-6.994581L23.901865,-6.997591L23.950918,-6.999398L24.000000,-7.000000L24.049082,-6.999398L24.098135,-6.997591L24.147129,-6.994581L24.196034,-6.990369L24.244821,-6.984959L24.293461,-6.978353L24.341924,-6.970555L24.390181,-6.961571L24.438202,-6.951404L24.485960,-6.940063L24.533426,-6.927552L24.580569,-6.913881L24.627363,-6.899056L24.673780,-6.883088L24.719790,-6.865986L24.765367,-6.847759L24.810483,-6.828420L24.855110,-6.807979L24.899223,-6.786449L24.942793,-6.763843L24.985796,-6.740174L25.028205,-6.715457L25.069995,-6.689707L25.111140,-6.662939L25.151616,-6.635170L25.191399,-6.606415L25.230463,-6.576693L25.268787,-6.546021L25.306346,-6.514418L25.343118,-6.481902L25.379081,-6.448494L25.414214,-6.414214L25.448494,-6.379081L25.481902,-6.343118L25.514418,-6.306346L25.546021,-6.268787L25.576693,-6.230463L25.606415,-6.191399L25.635170,-6.151616L25.662939,-6.111140L25.689707,-6.069995L25.715457,-6.028205L25.740174,-5.985796L25.763843,-5.942793L25.786449,-5.899223L25.807979,-5.855110L25.828420,-5.810483L25.847759,-5.765367L25.865986,-5.719790L25.883088,-5.673780L25.899056,-5.627363L25.913881,-5.580569L25.927552,-5.533426L25.940063,-5.485960L25.951404,-5.438202L25.961571,-5.390181L25.970555,-5.341924L25.978353,-5.293461L25.984959,-5.244821L25.990369,-5.196034L25.994581,-5.147129L25.997591,-5.098135L25.999398,-5.049082L26.000000,-5.000000L25.999398,-4.950918L25.997591,-4.901865L25.994581,-4.852871L25.990369,-4.803966L25.984959,-4.755179Z"}],"after":[{"ref":"TP4","pin":"1","reason":"","center":[6.0,5.0],"bounds":[3.5,3.0,8.5,7.0],"area":18.4293613,"path":"M5.000301,-6.975459L5.001205,-6.950932L5.002710,-6.926435L5.004815,-6.901983L5.007520,-6.877589L5.010823,-6.853270L5.014722,-6.829038L5.019215,-6.804910L5.024298,-6.780899L5.029969,-6.757020L5.036224,-6.733287L5.043060,-6.709715L5.050472,-6.686318L5.058456,-6.663110L5.067007,-6.640105L5.076120,-6.617317L5.085790,-6.594759L5.096011,-6.572445L5.106776,-6.550389L5.118079,-6.528603L5.129913,-6.507102L5.142271,-6.485897L5.155146,-6.465002L5.168530,-6.444430L5.182415,-6.424192L5.196792,-6.404301L5.211654,-6.384768L5.226990,-6.365607L5.242791,-6.346827L5.259049,-6.328441L5.275753,-6.310459L5.292893,-6.292893L5.310459,-6.275753L5.328441,-6.259049L5.346827,-6.242791L5.365607,-6.226990L5.384768,-6.211654L5.404301,-6.196792L5.424192,-6.182415L5.444430,-6.168530L5.465002,-6.155146L5.485897,-6.142271L5.507102,-6.129913L5.528603,-6.118079L5.550389,-6.106776L5.572445,-6.096011L5.594759,-6.085790L5.617317,-6.076120L5.640105,-6.067007L5.663110,-6.058456L5.686318,-6.050472L5.709715,-6.043060L5.733287,-6.036224L5.757020,-6.029969L5.780899,-6.024298L5.804910,-6.019215L5.829038,-6.014722L5.853270,-6.010823L5.877589,-6.007520L5.901983,-6.004815L5.926435,-6.002710L5.950932,-6.001205L5.975459,-6.000301L6.000000,-6.000000L6.024541,-6.000301L6.049068,-6.001205L6.073565,-6.002710L6.098017,-6.004815L6.122411,-6.007520L6.146730,-6.010823L6.170962,-6.014722L6.195090,-6.019215L6.219101,-6.024298L6.242980,-6.029969L6.266713,-6.036224L6.290285,-6.043060L6.313682,-6.050472L6.336890,-6.058456L6.359895,-6.067007L6.382683,-6.076120L6.405241,-6.085790L6.427555,-6.096011L6.449611,-6.106776L6.471397,-6.118079L6.492898,-6.129913L6.514103,-6.142271L6.534998,-6.155146L6.555570,-6.168530L6.575808,-6.182415L6.595699,-6.196792L6.615232,-6.211654L6.634393,-6.226990L6.653173,-6.242791L6.671559,-6.259049L6.689541,-6.275753L6.707107,-6.292893L6.724247,-6.310459L6.740951,-6.328441L6.757209,-6.346827L6.773010,-6.365607L6.788346,-6.384768L6.803208,-6.404301L6.817585,-6.424192L6.831470,-6.444430L6.844854,-6.465002L6.857729,-6.485897L6.870087,-6.507102L6.881921,-6.528603L6.893224,-6.550389L6.903989,-6.572445L6.914210,-6.594759L6.923880,-6.617317L6.932993,-6.640105L6.941544,-6.663110L6.949528,-6.686318L6.956940,-6.709715L6.963776,-6.733287L6.970031,-6.757020L6.975702,-6.780899L6.980785,-6.804910L6.985278,-6.829038L6.989177,-6.853270L6.992480,-6.877589L6.995185,-6.901983L6.997290,-6.926435L6.998795,-6.950932L6.999699,-6.975459L7.000000,-7.000000L8.500000,-7.000000L8.500000,-3.000000L3.500000,-3.000000L3.500000,-7.000000L5.000000,-7.000000Z"},{"ref":"TP1","pin":"1","reason":"","center":[4.2829075,12.5],"bounds":[3.5,10.917911,5.065815,14.082089],"area":3.255357578,"path":"M3.714476,-11.486897L3.690301,-11.543291L3.667518,-11.600262L3.646140,-11.657775L3.626180,-11.715796L3.607649,-11.774288L3.590560,-11.833218L3.574922,-11.892550L3.560745,-11.952247L3.548037,-12.012274L3.536806,-12.072595L3.527059,-12.133174L3.518801,-12.193973L3.512038,-12.254957L3.506774,-12.316089L3.503011,-12.377331L3.500753,-12.438647L3.500000,-12.500000L3.500753,-12.561353L3.503011,-12.622669L3.506774,-12.683911L3.512038,-12.745043L3.518801,-12.806027L3.527059,-12.866826L3.536806,-12.927405L3.548037,-12.987726L3.560745,-13.047753L3.574922,-13.107450L3.590560,-13.166782L3.607649,-13.225712L3.626180,-13.284204L3.646140,-13.342225L3.667518,-13.399738L3.690301,-13.456709L3.714476,-13.513103L3.740027,-13.568888L3.766939,-13.624028L3.795197,-13.678492L3.824783,-13.732245L3.855678,-13.785257L3.887866,-13.837494L3.921326,-13.888926L3.956038,-13.939520L3.991981,-13.989248L4.029134,-14.038079L4.064357,-14.082089L5.065815,-13.080632L5.056499,-13.065513L5.042904,-13.042188L5.029887,-13.018536L5.017453,-12.994572L5.005612,-12.970311L4.994369,-12.945765L4.983733,-12.920952L4.973708,-12.895885L4.964302,-12.870579L4.955519,-12.845050L4.947366,-12.819313L4.939846,-12.793384L4.932966,-12.767278L4.926728,-12.741011L4.921136,-12.714599L4.916195,-12.688058L4.911906,-12.661404L4.908273,-12.634652L4.905297,-12.607819L4.902980,-12.580921L4.901325,-12.553974L4.900331,-12.526995L4.900000,-12.500000L4.900331,-12.473005L4.901325,-12.446026L4.902980,-12.419079L4.905297,-12.392181L4.908273,-12.365348L4.911906,-12.338596L4.916195,-12.311942L4.921136,-12.285401L4.926728,-12.258989L4.932966,-12.232722L4.939846,-12.206616L4.947366,-12.180687L4.955519,-12.154950L4.964302,-12.129421L4.973708,-12.104115L4.983733,-12.079048L4.994369,-12.054235L5.005612,-12.029689L5.017453,-12.005428L5.029887,-11.981464L5.042904,-11.957812L5.056499,-11.934487L5.065815,-11.919368L4.064357,-10.917911L4.029134,-10.961921L3.991981,-11.010752L3.956038,-11.060480L3.921326,-11.111074L3.887866,-11.162506L3.855678,-11.214743L3.824783,-11.267755L3.795197,-11.321508L3.766939,-11.375972L3.740027,-11.431112Z"},{"ref":"TP1","pin":"1","reason":"","center":[6.0,10.7829075],"bounds":[4.417911,10.0,7.582089,11.565815],"area":3.255357578,"path":"M7.068888,-10.240027L7.013103,-10.214476L6.956709,-10.190301L6.899738,-10.167518L6.842225,-10.146140L6.784204,-10.126180L6.725712,-10.107649L6.666782,-10.090560L6.607450,-10.074922L6.547753,-10.060745L6.487726,-10.048037L6.427405,-10.036806L6.366826,-10.027059L6.306027,-10.018801L6.245043,-10.012038L6.183911,-10.006774L6.122669,-10.003011L6.061353,-10.000753L6.000000,-10.000000L5.938647,-10.000753L5.877331,-10.003011L5.816089,-10.006774L5.754957,-10.012038L5.693973,-10.018801L5.633174,-10.027059L5.572595,-10.036806L5.512274,-10.048037L5.452247,-10.060745L5.392550,-10.074922L5.333218,-10.090560L5.274288,-10.107649L5.215796,-10.126180L5.157775,-10.146140L5.100262,-10.167518L5.043291,-10.190301L4.986897,-10.214476L4.931112,-10.240027L4.875972,-10.266939L4.821508,-10.295197L4.767755,-10.324783L4.714743,-10.355678L4.662506,-10.387866L4.611074,-10.421326L4.560480,-10.456038L4.510752,-10.491981L4.461921,-10.529134L4.417911,-10.564357L5.419368,-11.565815L5.434487,-11.556499L5.457812,-11.542904L5.481464,-11.529887L5.505428,-11.517453L5.529689,-11.505612L5.554235,-11.494369L5.579048,-11.483733L5.604115,-11.473708L5.629421,-11.464302L5.654950,-11.455519L5.680687,-11.447366L5.706616,-11.439846L5.732722,-11.432966L5.758989,-11.426728L5.785401,-11.421136L5.811942,-11.416195L5.838596,-11.411906L5.865348,-11.408273L5.892181,-11.405297L5.919079,-11.402980L5.946026,-11.401325L5.973005,-11.400331L6.000000,-11.400000L6.026995,-11.400331L6.053974,-11.401325L6.080921,-11.402980L6.107819,-11.405297L6.134652,-11.408273L6.161404,-11.411906L6.188058,-11.416195L6.214599,-11.421136L6.241011,-11.426728L6.267278,-11.432966L6.293384,-11.439846L6.319313,-11.447366L6.345050,-11.455519L6.370579,-11.464302L6.395885,-11.473708L6.420952,-11.483733L6.445765,-11.494369L6.470311,-11.505612L6.494572,-11.517453L6.518536,-11.529887L6.542188,-11.542904L6.565513,-11.556499L6.580632,-11.565815L7.582089,-10.564357L7.538079,-10.529134L7.489248,-10.491981L7.439520,-10.456038L7.388926,-10.421326L7.337494,-10.387866L7.285257,-10.355678L7.232245,-10.324783L7.178492,-10.295197L7.124028,-10.266939Z"},{"ref":"TP1","pin":"1","reason":"","center":[6.0,14.2170925],"bounds":[4.417911,13.434185,7.582089,15.0],"area":3.255357578,"path":"M4.986897,-14.785524L5.043291,-14.809699L5.100262,-14.832482L5.157775,-14.853860L5.215796,-14.873820L5.274288,-14.892351L5.333218,-14.909440L5.392550,-14.925078L5.452247,-14.939255L5.512274,-14.951963L5.572595,-14.963194L5.633174,-14.972941L5.693973,-14.981199L5.754957,-14.987962L5.816089,-14.993226L5.877331,-14.996989L5.938647,-14.999247L6.000000,-15.000000L6.061353,-14.999247L6.122669,-14.996989L6.183911,-14.993226L6.245043,-14.987962L6.306027,-14.981199L6.366826,-14.972941L6.427405,-14.963194L6.487726,-14.951963L6.547753,-14.939255L6.607450,-14.925078L6.666782,-14.909440L6.725712,-14.892351L6.784204,-14.873820L6.842225,-14.853860L6.899738,-14.832482L6.956709,-14.809699L7.013103,-14.785524L7.068888,-14.759973L7.124028,-14.733061L7.178492,-14.704803L7.232245,-14.675217L7.285257,-14.644322L7.337494,-14.612134L7.388926,-14.578674L7.439520,-14.543962L7.489248,-14.508019L7.538079,-14.470866L7.582089,-14.435643L6.580632,-13.434185L6.565513,-13.443501L6.542188,-13.457096L6.518536,-13.470113L6.494572,-13.482547L6.470311,-13.494388L6.445765,-13.505631L6.420952,-13.516267L6.395885,-13.526292L6.370579,-13.535698L6.345050,-13.544481L6.319313,-13.552634L6.293384,-13.560154L6.267278,-13.567034L6.241011,-13.573272L6.214599,-13.578864L6.188058,-13.583805L6.161404,-13.588094L6.134652,-13.591727L6.107819,-13.594703L6.080921,-13.597020L6.053974,-13.598675L6.026995,-13.599669L6.000000,-13.600000L5.973005,-13.599669L5.946026,-13.598675L5.919079,-13.597020L5.892181,-13.594703L5.865348,-13.591727L5.838596,-13.588094L5.811942,-13.583805L5.785401,-13.578864L5.758989,-13.573272L5.732722,-13.567034L5.706616,-13.560154L5.680687,-13.552634L5.654950,-13.544481L5.629421,-13.535698L5.604115,-13.526292L5.579048,-13.516267L5.554235,-13.505631L5.529689,-13.494388L5.505428,-13.482547L5.481464,-13.470113L5.457812,-13.457096L5.434487,-13.443501L5.419368,-13.434185L4.417911,-14.435643L4.461921,-14.470866L4.510752,-14.508019L4.560480,-14.543962L4.611074,-14.578674L4.662506,-14.612134L4.714743,-14.644322L4.767755,-14.675217L4.821508,-14.704803L4.875972,-14.733061L4.931112,-14.759973Z"},{"ref":"TP1","pin":"1","reason":"","center":[7.7170925,12.5],"bounds":[6.934185,10.917911,8.5,14.082089],"area":3.255357578,"path":"M8.285524,-13.513103L8.309699,-13.456709L8.332482,-13.399738L8.353860,-13.342225L8.373820,-13.284204L8.392351,-13.225712L8.409440,-13.166782L8.425078,-13.107450L8.439255,-13.047753L8.451963,-12.987726L8.463194,-12.927405L8.472941,-12.866826L8.481199,-12.806027L8.487962,-12.745043L8.493226,-12.683911L8.496989,-12.622669L8.499247,-12.561353L8.500000,-12.500000L8.499247,-12.438647L8.496989,-12.377331L8.493226,-12.316089L8.487962,-12.254957L8.481199,-12.193973L8.472941,-12.133174L8.463194,-12.072595L8.451963,-12.012274L8.439255,-11.952247L8.425078,-11.892550L8.409440,-11.833218L8.392351,-11.774288L8.373820,-11.715796L8.353860,-11.657775L8.332482,-11.600262L8.309699,-11.543291L8.285524,-11.486897L8.259973,-11.431112L8.233061,-11.375972L8.204803,-11.321508L8.175217,-11.267755L8.144322,-11.214743L8.112134,-11.162506L8.078674,-11.111074L8.043962,-11.060480L8.008019,-11.010752L7.970866,-10.961921L7.935643,-10.917911L6.934185,-11.919368L6.943501,-11.934487L6.957096,-11.957812L6.970113,-11.981464L6.982547,-12.005428L6.994388,-12.029689L7.005631,-12.054235L7.016267,-12.079048L7.026292,-12.104115L7.035698,-12.129421L7.044481,-12.154950L7.052634,-12.180687L7.060154,-12.206616L7.067034,-12.232722L7.073272,-12.258989L7.078864,-12.285401L7.083805,-12.311942L7.088094,-12.338596L7.091727,-12.365348L7.094703,-12.392181L7.097020,-12.419079L7.098675,-12.446026L7.099669,-12.473005L7.100000,-12.500000L7.099669,-12.526995L7.098675,-12.553974L7.097020,-12.580921L7.094703,-12.607819L7.091727,-12.634652L7.088094,-12.661404L7.083805,-12.688058L7.078864,-12.714599L7.073272,-12.741011L7.067034,-12.767278L7.060154,-12.793384L7.052634,-12.819313L7.044481,-12.845050L7.035698,-12.870579L7.026292,-12.895885L7.016267,-12.920952L7.005631,-12.945765L6.994388,-12.970311L6.982547,-12.994572L6.970113,-13.018536L6.957096,-13.042188L6.943501,-13.065513L6.934185,-13.080632L7.935643,-14.082089L7.970866,-14.038079L8.008019,-13.989248L8.043962,-13.939520L8.078674,-13.888926L8.112134,-13.837494L8.144322,-13.785257L8.175217,-13.732245L8.204803,-13.678492L8.233061,-13.624028L8.259973,-13.568888Z"},{"ref":"TP5","pin":"1","reason":"","center":[15.0,5.0],"bounds":[12.5,3.0,17.5,7.0],"area":19.937174433,"path":"M14.800542,-6.985287L14.800963,-6.980397L14.801504,-6.975518L14.802165,-6.970654L14.802944,-6.965808L14.803843,-6.960982L14.804860,-6.956180L14.805994,-6.951404L14.807245,-6.946657L14.808612,-6.941943L14.810094,-6.937264L14.811691,-6.932622L14.813401,-6.928021L14.815224,-6.923463L14.817158,-6.918952L14.819202,-6.914489L14.821355,-6.910078L14.823616,-6.905721L14.825983,-6.901420L14.828454,-6.897179L14.831029,-6.893000L14.833706,-6.888886L14.836483,-6.884838L14.839358,-6.880860L14.842331,-6.876954L14.845398,-6.873121L14.848558,-6.869365L14.851810,-6.865688L14.855151,-6.862092L14.858579,-6.858579L14.862092,-6.855151L14.865688,-6.851810L14.869365,-6.848558L14.873121,-6.845398L14.876954,-6.842331L14.880860,-6.839358L14.884838,-6.836483L14.888886,-6.833706L14.893000,-6.831029L14.897179,-6.828454L14.901420,-6.825983L14.905721,-6.823616L14.910078,-6.821355L14.914489,-6.819202L14.918952,-6.817158L14.923463,-6.815224L14.928021,-6.813401L14.932622,-6.811691L14.937264,-6.810094L14.941943,-6.808612L14.946657,-6.807245L14.951404,-6.805994L14.956180,-6.804860L14.960982,-6.803843L14.965808,-6.802944L14.970654,-6.802165L14.975518,-6.801504L14.980397,-6.800963L14.985287,-6.800542L14.990186,-6.800241L14.995092,-6.800060L15.000000,-6.800000L15.004908,-6.800060L15.009814,-6.800241L15.014713,-6.800542L15.019603,-6.800963L15.024482,-6.801504L15.029346,-6.802165L15.034192,-6.802944L15.039018,-6.803843L15.043820,-6.804860L15.048596,-6.805994L15.053343,-6.807245L15.058057,-6.808612L15.062736,-6.810094L15.067378,-6.811691L15.071979,-6.813401L15.076537,-6.815224L15.081048,-6.817158L15.085511,-6.819202L15.089922,-6.821355L15.094279,-6.823616L15.098580,-6.825983L15.102821,-6.828454L15.107000,-6.831029L15.111114,-6.833706L15.115162,-6.836483L15.119140,-6.839358L15.123046,-6.842331L15.126879,-6.845398L15.130635,-6.848558L15.134312,-6.851810L15.137908,-6.855151L15.141421,-6.858579L15.144849,-6.862092L15.148190,-6.865688L15.151442,-6.869365L15.154602,-6.873121L15.157669,-6.876954L15.160642,-6.880860L15.163517,-6.884838L15.166294,-6.888886L15.168971,-6.893000L15.171546,-6.897179L15.174017,-6.901420L15.176384,-6.905721L15.178645,-6.910078L15.180798,-6.914489L15.182842,-6.918952L15.184776,-6.923463L15.186599,-6.928021L15.188309,-6.932622L15.189906,-6.937264L15.191388,-6.941943L15.192755,-6.946657L15.194006,-6.951404L15.195140,-6.956180L15.196157,-6.960982L15.197056,-6.965808L15.197835,-6.970654L15.198496,-6.975518L15.199037,-6.980397L15.199458,-6.985287L15.199759,-6.990186L15.199940,-6.995092L15.200000,-7.000000L17.500000,-7.000000L17.500000,-3.000000L12.500000,-3.000000L12.500000,-7.000000L14.800000,-7.000000L14.800060,-6.995092L14.800241,-6.990186Z"},{"ref":"TP2","pin":"1","reason":"","center":[15.0,12.5],"bounds":[12.5,10.0,17.5,15.0],"area":14.724736243,"path":"M17.451963,-12.012274L17.439255,-11.952247L17.425078,-11.892550L17.409440,-11.833218L17.392351,-11.774288L17.373820,-11.715796L17.353860,-11.657775L17.332482,-11.600262L17.309699,-11.543291L17.285524,-11.486897L17.259973,-11.431112L17.233061,-11.375972L17.204803,-11.321508L17.175217,-11.267755L17.144322,-11.214743L17.112134,-11.162506L17.078674,-11.111074L17.043962,-11.060480L17.008019,-11.010752L16.970866,-10.961921L16.932526,-10.914017L16.893022,-10.867068L16.852378,-10.821103L16.810618,-10.776149L16.767767,-10.732233L16.723851,-10.689382L16.678897,-10.647622L16.632932,-10.606978L16.585983,-10.567474L16.538079,-10.529134L16.489248,-10.491981L16.439520,-10.456038L16.388926,-10.421326L16.337494,-10.387866L16.285257,-10.355678L16.232245,-10.324783L16.178492,-10.295197L16.124028,-10.266939L16.068888,-10.240027L16.013103,-10.214476L15.956709,-10.190301L15.899738,-10.167518L15.842225,-10.146140L15.784204,-10.126180L15.725712,-10.107649L15.666782,-10.090560L15.607450,-10.074922L15.547753,-10.060745L15.487726,-10.048037L15.427405,-10.036806L15.366826,-10.027059L15.306027,-10.018801L15.245043,-10.012038L15.183911,-10.006774L15.122669,-10.003011L15.061353,-10.000753L15.000000,-10.000000L14.938647,-10.000753L14.877331,-10.003011L14.816089,-10.006774L14.754957,-10.012038L14.693973,-10.018801L14.633174,-10.027059L14.572595,-10.036806L14.512274,-10.048037L14.452247,-10.060745L14.392550,-10.074922L14.333218,-10.090560L14.274288,-10.107649L14.215796,-10.126180L14.157775,-10.146140L14.100262,-10.167518L14.043291,-10.190301L13.986897,-10.214476L13.931112,-10.240027L13.875972,-10.266939L13.821508,-10.295197L13.767755,-10.324783L13.714743,-10.355678L13.662506,-10.387866L13.611074,-10.421326L13.560480,-10.456038L13.510752,-10.491981L13.461921,-10.529134L13.414017,-10.567474L13.367068,-10.606978L13.321103,-10.647622L13.276149,-10.689382L13.232233,-10.732233L13.189382,-10.776149L13.147622,-10.821103L13.106978,-10.867068L13.067474,-10.914017L13.029134,-10.961921L12.991981,-11.010752L12.956038,-11.060480L12.921326,-11.111074L12.887866,-11.162506L12.855678,-11.214743L12.824783,-11.267755L12.795197,-11.321508L12.766939,-11.375972L12.740027,-11.431112L12.714476,-11.486897L12.690301,-11.543291L12.667518,-11.600262L12.646140,-11.657775L12.626180,-11.715796L12.607649,-11.774288L12.590560,-11.833218L12.574922,-11.892550L12.560745,-11.952247L12.548037,-12.012274L12.536806,-12.072595L12.527059,-12.133174L12.518801,-12.193973L12.512038,-12.254957L12.506774,-12.316089L12.503011,-12.377331L12.500753,-12.438647L12.500000,-12.500000L12.500753,-12.561353L12.503011,-12.622669L12.506774,-12.683911L12.512038,-12.745043L12.518801,-12.806027L12.527059,-12.866826L12.536806,-12.927405L12.548037,-12.987726L12.560745,-13.047753L12.574922,-13.107450L12.590560,-13.166782L12.607649,-13.225712L12.626180,-13.284204L12.646140,-13.342225L12.667518,-13.399738L12.690301,-13.456709L12.714476,-13.513103L12.740027,-13.568888L12.766939,-13.624028L12.795197,-13.678492L12.824783,-13.732245L12.855678,-13.785257L12.887866,-13.837494L12.921326,-13.888926L12.956038,-13.939520L12.991981,-13.989248L13.029134,-14.038079L13.067474,-14.085983L13.106978,-14.132932L13.147622,-14.178897L13.189382,-14.223851L13.232233,-14.267767L13.276149,-14.310618L13.321103,-14.352378L13.367068,-14.393022L13.414017,-14.432526L13.461921,-14.470866L13.510752,-14.508019L13.560480,-14.543962L13.611074,-14.578674L13.662506,-14.612134L13.714743,-14.644322L13.767755,-14.675217L13.821508,-14.704803L13.875972,-14.733061L13.931112,-14.759973L13.986897,-14.785524L14.043291,-14.809699L14.100262,-14.832482L14.157775,-14.853860L14.215796,-14.873820L14.274288,-14.892351L14.333218,-14.909440L14.392550,-14.925078L14.452247,-14.939255L14.512274,-14.951963L14.572595,-14.963194L14.633174,-14.972941L14.693973,-14.981199L14.754957,-14.987962L14.816089,-14.993226L14.877331,-14.996989L14.938647,-14.999247L15.000000,-15.000000L15.061353,-14.999247L15.122669,-14.996989L15.183911,-14.993226L15.245043,-14.987962L15.306027,-14.981199L15.366826,-14.972941L15.427405,-14.963194L15.487726,-14.951963L15.547753,-14.939255L15.607450,-14.925078L15.666782,-14.909440L15.725712,-14.892351L15.784204,-14.873820L15.842225,-14.853860L15.899738,-14.832482L15.956709,-14.809699L16.013103,-14.785524L16.068888,-14.759973L16.124028,-14.733061L16.178492,-14.704803L16.232245,-14.675217L16.285257,-14.644322L16.337494,-14.612134L16.388926,-14.578674L16.439520,-14.543962L16.489248,-14.508019L16.538079,-14.470866L16.585983,-14.432526L16.632932,-14.393022L16.678897,-14.352378L16.723851,-14.310618L16.767767,-14.267767L16.810618,-14.223851L16.852378,-14.178897L16.893022,-14.132932L16.932526,-14.085983L16.970866,-14.038079L17.008019,-13.989248L17.043962,-13.939520L17.078674,-13.888926L17.112134,-13.837494L17.144322,-13.785257L17.175217,-13.732245L17.204803,-13.678492L17.233061,-13.624028L17.259973,-13.568888L17.285524,-13.513103L17.309699,-13.456709L17.332482,-13.399738L17.353860,-13.342225L17.373820,-13.284204L17.392351,-13.225712L17.409440,-13.166782L17.425078,-13.107450L17.439255,-13.047753L17.451963,-12.987726L17.463194,-12.927405L17.472941,-12.866826L17.481199,-12.806027L17.487962,-12.745043L17.493226,-12.683911L17.496989,-12.622669L17.499247,-12.561353L17.500000,-12.500000L17.499247,-12.438647L17.496989,-12.377331L17.493226,-12.316089L17.487962,-12.254957L17.481199,-12.193973L17.472941,-12.133174L17.463194,-12.072595Z M16.248494,-12.561335L16.246613,-12.591956L16.243981,-12.622521L16.240599,-12.653013L16.236471,-12.683413L16.231597,-12.713702L16.225982,-12.743863L16.219628,-12.773877L16.212539,-12.803725L16.204720,-12.833391L16.196175,-12.862856L16.186910,-12.892102L16.176930,-12.921112L16.166241,-12.949869L16.154849,-12.978354L16.142762,-13.006552L16.129987,-13.034444L16.116530,-13.062014L16.102402,-13.089246L16.087609,-13.116123L16.072161,-13.142628L16.056067,-13.168747L16.039337,-13.194463L16.021981,-13.219760L16.004009,-13.244624L15.985433,-13.269039L15.966263,-13.292992L15.946511,-13.316466L15.926189,-13.339449L15.905309,-13.361926L15.883883,-13.383883L15.861926,-13.405309L15.839449,-13.426189L15.816466,-13.446511L15.792992,-13.466263L15.769039,-13.485433L15.744624,-13.504009L15.719760,-13.521981L15.694463,-13.539337L15.668747,-13.556067L15.642628,-13.572161L15.616123,-13.587609L15.589246,-13.602402L15.562014,-13.616530L15.534444,-13.629987L15.506552,-13.642762L15.478354,-13.654849L15.449869,-13.666241L15.421112,-13.676930L15.392102,-13.686910L15.362856,-13.696175L15.333391,-13.704720L15.303725,-13.712539L15.273877,-13.719628L15.243863,-13.725982L15.213702,-13.731597L15.183413,-13.736471L15.153013,-13.740599L15.122521,-13.743981L15.091956,-13.746613L15.061335,-13.748494L15.030677,-13.749624L15.000000,-13.750000L14.969323,-13.749624L14.938665,-13.748494L14.908044,-13.746613L14.877479,-13.743981L14.846987,-13.740599L14.816587,-13.736471L14.786298,-13.731597L14.756137,-13.725982L14.726123,-13.719628L14.696275,-13.712539L14.666609,-13.704720L14.637144,-13.696175L14.607898,-13.686910L14.578888,-13.676930L14.550131,-13.666241L14.521646,-13.654849L14.493448,-13.642762L14.465556,-13.629987L14.437986,-13.616530L14.410754,-13.602402L14.383877,-13.587609L14.357372,-13.572161L14.331253,-13.556067L14.305537,-13.539337L14.280240,-13.521981L14.255376,-13.504009L14.230961,-13.485433L14.207008,-13.466263L14.183534,-13.446511L14.160551,-13.426189L14.138074,-13.405309L14.116117,-13.383883L14.094691,-13.361926L14.073811,-13.339449L14.053489,-13.316466L14.033737,-13.292992L14.014567,-13.269039L13.995991,-13.244624L13.978019,-13.219760L13.960663,-13.194463L13.943933,-13.168747L13.927839,-13.142628L13.912391,-13.116123L13.897598,-13.089246L13.883470,-13.062014L13.870013,-13.034444L13.857238,-13.006552L13.845151,-12.978354L13.833759,-12.949869L13.823070,-12.921112L13.813090,-12.892102L13.803825,-12.862856L13.795280,-12.833391L13.787461,-12.803725L13.780372,-12.773877L13.774018,-12.743863L13.768403,-12.713702L13.763529,-12.683413L13.759401,-12.653013L13.756019,-12.622521L13.753387,-12.591956L13.751506,-12.561335L13.750376,-12.530677L13.750000,-12.500000L13.750376,-12.469323L13.751506,-12.438665L13.753387,-12.408044L13.756019,-12.377479L13.759401,-12.346987L13.763529,-12.316587L13.768403,-12.286298L13.774018,-12.256137L13.780372,-12.226123L13.787461,-12.196275L13.795280,-12.166609L13.803825,-12.137144L13.813090,-12.107898L13.823070,-12.078888L13.833759,-12.050131L13.845151,-12.021646L13.857238,-11.993448L13.870013,-11.965556L13.883470,-11.937986L13.897598,-11.910754L13.912391,-11.883877L13.927839,-11.857372L13.943933,-11.831253L13.960663,-11.805537L13.978019,-11.780240L13.995991,-11.755376L14.014567,-11.730961L14.033737,-11.707008L14.053489,-11.683534L14.073811,-11.660551L14.094691,-11.638074L14.116117,-11.616117L14.138074,-11.594691L14.160551,-11.573811L14.183534,-11.553489L14.207008,-11.533737L14.230961,-11.514567L14.255376,-11.495991L14.280240,-11.478019L14.305537,-11.460663L14.331253,-11.443933L14.357372,-11.427839L14.383877,-11.412391L14.410754,-11.397598L14.437986,-11.383470L14.465556,-11.370013L14.493448,-11.357238L14.521646,-11.345151L14.550131,-11.333759L14.578888,-11.323070L14.607898,-11.313090L14.637144,-11.303825L14.666609,-11.295280L14.696275,-11.287461L14.726123,-11.280372L14.756137,-11.274018L14.786298,-11.268403L14.816587,-11.263529L14.846987,-11.259401L14.877479,-11.256019L14.908044,-11.253387L14.938665,-11.251506L14.969323,-11.250376L15.000000,-11.250000L15.030677,-11.250376L15.061335,-11.251506L15.091956,-11.253387L15.122521,-11.256019L15.153013,-11.259401L15.183413,-11.263529L15.213702,-11.268403L15.243863,-11.274018L15.273877,-11.280372L15.303725,-11.287461L15.333391,-11.295280L15.362856,-11.303825L15.392102,-11.313090L15.421112,-11.323070L15.449869,-11.333759L15.478354,-11.345151L15.506552,-11.357238L15.534444,-11.370013L15.562014,-11.383470L15.589246,-11.397598L15.616123,-11.412391L15.642628,-11.427839L15.668747,-11.443933L15.694463,-11.460663L15.719760,-11.478019L15.744624,-11.495991L15.769039,-11.514567L15.792992,-11.533737L15.816466,-11.553489L15.839449,-11.573811L15.861926,-11.594691L15.883883,-11.616117L15.905309,-11.638074L15.926189,-11.660551L15.946511,-11.683534L15.966263,-11.707008L15.985433,-11.730961L16.004009,-11.755376L16.021981,-11.780240L16.039337,-11.805537L16.056067,-11.831253L16.072161,-11.857372L16.087609,-11.883877L16.102402,-11.910754L16.116530,-11.937986L16.129987,-11.965556L16.142762,-11.993448L16.154849,-12.021646L16.166241,-12.050131L16.176930,-12.078888L16.186910,-12.107898L16.196175,-12.137144L16.204720,-12.166609L16.212539,-12.196275L16.219628,-12.226123L16.225982,-12.256137L16.231597,-12.286298L16.236471,-12.316587L16.240599,-12.346987L16.243981,-12.377479L16.246613,-12.408044L16.248494,-12.438665L16.249624,-12.469323L16.250000,-12.500000L16.249624,-12.530677Z"},{"ref":"TP3","pin":"1","reason":"","center":[24.0,12.5],"bounds":[21.834936,10.0,26.165064,15.0],"area":16.23798,"path":"M24.000000,-15.000000L26.165064,-13.750000L26.165064,-11.250000L24.000000,-10.000000L21.834936,-11.250000L21.834936,-13.750000Z"},{"ref":"TP6","pin":"1","reason":"","center":[24.0,5.0],"bounds":[22.0,3.0,26.0,7.0],"area":12.565109622,"path":"M25.984959,-4.755179L25.978353,-4.706539L25.970555,-4.658076L25.961571,-4.609819L25.951404,-4.561798L25.940063,-4.514040L25.927552,-4.466574L25.913881,-4.419431L25.899056,-4.372637L25.883088,-4.326220L25.865986,-4.280210L25.847759,-4.234633L25.828420,-4.189517L25.807979,-4.144890L25.786449,-4.100777L25.763843,-4.057207L25.740174,-4.014204L25.715457,-3.971795L25.689707,-3.930005L25.662939,-3.888860L25.635170,-3.848384L25.606415,-3.808601L25.576693,-3.769537L25.546021,-3.731213L25.514418,-3.693654L25.481902,-3.656882L25.448494,-3.620919L25.414214,-3.585786L25.379081,-3.551506L25.343118,-3.518098L25.306346,-3.485582L25.268787,-3.453979L25.230463,-3.423307L25.191399,-3.393585L25.151616,-3.364830L25.111140,-3.337061L25.069995,-3.310293L25.028205,-3.284543L24.985796,-3.259826L24.942793,-3.236157L24.899223,-3.213551L24.855110,-3.192021L24.810483,-3.171580L24.765367,-3.152241L24.719790,-3.134014L24.673780,-3.116912L24.627363,-3.100944L24.580569,-3.086119L24.533426,-3.072448L24.485960,-3.059937L24.438202,-3.048596L24.390181,-3.038429L24.341924,-3.029445L24.293461,-3.021647L24.244821,-3.015041L24.196034,-3.009631L24.147129,-3.005419L24.098135,-3.002409L24.049082,-3.000602L24.000000,-3.000000L23.950918,-3.000602L23.901865,-3.002409L23.852871,-3.005419L23.803966,-3.009631L23.755179,-3.015041L23.706539,-3.021647L23.658076,-3.029445L23.609819,-3.038429L23.561798,-3.048596L23.514040,-3.059937L23.466574,-3.072448L23.419431,-3.086119L23.372637,-3.100944L23.326220,-3.116912L23.280210,-3.134014L23.234633,-3.152241L23.189517,-3.171580L23.144890,-3.192021L23.100777,-3.213551L23.057207,-3.236157L23.014204,-3.259826L22.971795,-3.284543L22.930005,-3.310293L22.888860,-3.337061L22.848384,-3.364830L22.808601,-3.393585L22.769537,-3.423307L22.731213,-3.453979L22.693654,-3.485582L22.656882,-3.518098L22.620919,-3.551506L22.585786,-3.585786L22.551506,-3.620919L22.518098,-3.656882L22.485582,-3.693654L22.453979,-3.731213L22.423307,-3.769537L22.393585,-3.808601L22.364830,-3.848384L22.337061,-3.888860L22.310293,-3.930005L22.284543,-3.971795L22.259826,-4.014204L22.236157,-4.057207L22.213551,-4.100777L22.192021,-4.144890L22.171580,-4.189517L22.152241,-4.234633L22.134014,-4.280210L22.116912,-4.326220L22.100944,-4.372637L22.086119,-4.419431L22.072448,-4.466574L22.059937,-4.514040L22.048596,-4.561798L22.038429,-4.609819L22.029445,-4.658076L22.021647,-4.706539L22.015041,-4.755179L22.009631,-4.803966L22.005419,-4.852871L22.002409,-4.901865L22.000602,-4.950918L22.000000,-5.000000L22.000602,-5.049082L22.002409,-5.098135L22.005419,-5.147129L22.009631,-5.196034L22.015041,-5.244821L22.021647,-5.293461L22.029445,-5.341924L22.038429,-5.390181L22.048596,-5.438202L22.059937,-5.485960L22.072448,-5.533426L22.086119,-5.580569L22.100944,-5.627363L22.116912,-5.673780L22.134014,-5.719790L22.152241,-5.765367L22.171580,-5.810483L22.192021,-5.855110L22.213551,-5.899223L22.236157,-5.942793L22.259826,-5.985796L22.284543,-6.028205L22.310293,-6.069995L22.337061,-6.111140L22.364830,-6.151616L22.393585,-6.191399L22.423307,-6.230463L22.453979,-6.268787L22.485582,-6.306346L22.518098,-6.343118L22.551506,-6.379081L22.585786,-6.414214L22.620919,-6.448494L22.656882,-6.481902L22.693654,-6.514418L22.731213,-6.546021L22.769537,-6.576693L22.808601,-6.606415L22.848384,-6.635170L22.888860,-6.662939L22.930005,-6.689707L22.971795,-6.715457L23.014204,-6.740174L23.057207,-6.763843L23.100777,-6.786449L23.144890,-6.807979L23.189517,-6.828420L23.234633,-6.847759L23.280210,-6.865986L23.326220,-6.883088L23.372637,-6.899056L23.419431,-6.913881L23.466574,-6.927552L23.514040,-6.940063L23.561798,-6.951404L23.609819,-6.961571L23.658076,-6.970555L23.706539,-6.978353L23.755179,-6.984959L23.803966,-6.990369L23.852871,-6.994581L23.901865,-6.997591L23.950918,-6.999398L24.000000,-7.000000L24.049082,-6.999398L24.098135,-6.997591L24.147129,-6.994581L24.196034,-6.990369L24.244821,-6.984959L24.293461,-6.978353L24.341924,-6.970555L24.390181,-6.961571L24.438202,-6.951404L24.485960,-6.940063L24.533426,-6.927552L24.580569,-6.913881L24.627363,-6.899056L24.673780,-6.883088L24.719790,-6.865986L24.765367,-6.847759L24.810483,-6.828420L24.855110,-6.807979L24.899223,-6.786449L24.942793,-6.763843L24.985796,-6.740174L25.028205,-6.715457L25.069995,-6.689707L25.111140,-6.662939L25.151616,-6.635170L25.191399,-6.606415L25.230463,-6.576693L25.268787,-6.546021L25.306346,-6.514418L25.343118,-6.481902L25.379081,-6.448494L25.414214,-6.414214L25.448494,-6.379081L25.481902,-6.343118L25.514418,-6.306346L25.546021,-6.268787L25.576693,-6.230463L25.606415,-6.191399L25.635170,-6.151616L25.662939,-6.111140L25.689707,-6.069995L25.715457,-6.028205L25.740174,-5.985796L25.763843,-5.942793L25.786449,-5.899223L25.807979,-5.855110L25.828420,-5.810483L25.847759,-5.765367L25.865986,-5.719790L25.883088,-5.673780L25.899056,-5.627363L25.913881,-5.580569L25.927552,-5.533426L25.940063,-5.485960L25.951404,-5.438202L25.961571,-5.390181L25.970555,-5.341924L25.978353,-5.293461L25.984959,-5.244821L25.990369,-5.196034L25.994581,-5.147129L25.997591,-5.098135L25.999398,-5.049082L26.000000,-5.000000L25.999398,-4.950918L25.997591,-4.901865L25.994581,-4.852871L25.990369,-4.803966Z"}],"changes":[{"kind":"split","title":"分窗","label":"TP1.1","manual":"","reviewed":false,"note":"","delta":[0.0,0.0],"before_only":{"area":6.61155165,"path":"M7.932526,-10.914017L7.893022,-10.867068L7.852378,-10.821103L7.810618,-10.776149L7.767767,-10.732233L7.723851,-10.689382L7.678897,-10.647622L7.632932,-10.606978L7.585983,-10.567474L7.582089,-10.564357L6.580632,-11.565815L6.565513,-11.556499L6.542188,-11.542904L6.518536,-11.529887L6.494572,-11.517453L6.470311,-11.505612L6.445765,-11.494369L6.420952,-11.483733L6.395885,-11.473708L6.370579,-11.464302L6.345050,-11.455519L6.319313,-11.447366L6.293384,-11.439846L6.267278,-11.432966L6.241011,-11.426728L6.214599,-11.421136L6.188058,-11.416195L6.161404,-11.411906L6.134652,-11.408273L6.107819,-11.405297L6.080921,-11.402980L6.053974,-11.401325L6.026995,-11.400331L6.000000,-11.400000L5.973005,-11.400331L5.946026,-11.401325L5.919079,-11.402980L5.892181,-11.405297L5.865348,-11.408273L5.838596,-11.411906L5.811942,-11.416195L5.785401,-11.421136L5.758989,-11.426728L5.732722,-11.432966L5.706616,-11.439846L5.680687,-11.447366L5.654950,-11.455519L5.629421,-11.464302L5.604115,-11.473708L5.579048,-11.483733L5.554235,-11.494369L5.529689,-11.505612L5.505428,-11.517453L5.481464,-11.529887L5.457812,-11.542904L5.434487,-11.556499L5.419368,-11.565815L4.417911,-10.564357L4.414017,-10.567474L4.367068,-10.606978L4.321103,-10.647622L4.276149,-10.689382L4.232233,-10.732233L4.189382,-10.776149L4.147622,-10.821103L4.106978,-10.867068L4.067474,-10.914017L4.064357,-10.917911L5.065815,-11.919368L5.056499,-11.934487L5.042904,-11.957812L5.029887,-11.981464L5.017453,-12.005428L5.005612,-12.029689L4.994369,-12.054235L4.983733,-12.079048L4.973708,-12.104115L4.964302,-12.129421L4.955519,-12.154950L4.947366,-12.180687L4.939846,-12.206616L4.932966,-12.232722L4.926728,-12.258989L4.921136,-12.285401L4.916195,-12.311942L4.911906,-12.338596L4.908273,-12.365348L4.905297,-12.392181L4.902980,-12.419079L4.901325,-12.446026L4.900331,-12.473005L4.900000,-12.500000L4.900331,-12.526995L4.901325,-12.553974L4.902980,-12.580921L4.905297,-12.607819L4.908273,-12.634652L4.911906,-12.661404L4.916195,-12.688058L4.921136,-12.714599L4.926728,-12.741011L4.932966,-12.767278L4.939846,-12.793384L4.947366,-12.819313L4.955519,-12.845050L4.964302,-12.870579L4.973708,-12.895885L4.983733,-12.920952L4.994369,-12.945765L5.005612,-12.970311L5.017453,-12.994572L5.029887,-13.018536L5.042904,-13.042188L5.056499,-13.065513L5.065815,-13.080632L4.064357,-14.082089L4.067474,-14.085983L4.106978,-14.132932L4.147622,-14.178897L4.189382,-14.223851L4.232233,-14.267767L4.276149,-14.310618L4.321103,-14.352378L4.367068,-14.393022L4.414017,-14.432526L4.417911,-14.435643L5.419368,-13.434185L5.434487,-13.443501L5.457812,-13.457096L5.481464,-13.470113L5.505428,-13.482547L5.529689,-13.494388L5.554235,-13.505631L5.579048,-13.516267L5.604115,-13.526292L5.629421,-13.535698L5.654950,-13.544481L5.680687,-13.552634L5.706616,-13.560154L5.732722,-13.567034L5.758989,-13.573272L5.785401,-13.578864L5.811942,-13.583805L5.838596,-13.588094L5.865348,-13.591727L5.892181,-13.594703L5.919079,-13.597020L5.946026,-13.598675L5.973005,-13.599669L6.000000,-13.600000L6.026995,-13.599669L6.053974,-13.598675L6.080921,-13.597020L6.107819,-13.594703L6.134652,-13.591727L6.161404,-13.588094L6.188058,-13.583805L6.214599,-13.578864L6.241011,-13.573272L6.267278,-13.567034L6.293384,-13.560154L6.319313,-13.552634L6.345050,-13.544481L6.370579,-13.535698L6.395885,-13.526292L6.420952,-13.516267L6.445765,-13.505631L6.470311,-13.494388L6.494572,-13.482547L6.518536,-13.470113L6.542188,-13.457096L6.565513,-13.443501L6.580632,-13.434185L7.582089,-14.435643L7.585983,-14.432526L7.632932,-14.393022L7.678897,-14.352378L7.723851,-14.310618L7.767767,-14.267767L7.810618,-14.223851L7.852378,-14.178897L7.893022,-14.132932L7.932526,-14.085983L7.935643,-14.082089L6.934185,-13.080632L6.943501,-13.065513L6.957096,-13.042188L6.970113,-13.018536L6.982547,-12.994572L6.994388,-12.970311L7.005631,-12.945765L7.016267,-12.920952L7.026292,-12.895885L7.035698,-12.870579L7.044481,-12.845050L7.052634,-12.819313L7.060154,-12.793384L7.067034,-12.767278L7.073272,-12.741011L7.078864,-12.714599L7.083805,-12.688058L7.088094,-12.661404L7.091727,-12.634652L7.094703,-12.607819L7.097020,-12.580921L7.098675,-12.553974L7.099669,-12.526995L7.100000,-12.500000L7.099669,-12.473005L7.098675,-12.446026L7.097020,-12.419079L7.094703,-12.392181L7.091727,-12.365348L7.088094,-12.338596L7.083805,-12.311942L7.078864,-12.285401L7.073272,-12.258989L7.067034,-12.232722L7.060154,-12.206616L7.052634,-12.180687L7.044481,-12.154950L7.035698,-12.129421L7.026292,-12.104115L7.016267,-12.079048L7.005631,-12.054235L6.994388,-12.029689L6.982547,-12.005428L6.970113,-11.981464L6.957096,-11.957812L6.943501,-11.934487L6.934185,-11.919368L7.935643,-10.917911Z"},"after_only":{"area":0.0,"path":""},"area_delta":-6.611551567,"area_percent":-33.676,"before":1,"after":null,"before_ids":[1],"after_ids":[1,2,3,4],"old_group":null,"new_group":{"ref":"TP1","pin":"1","reason":"","center":[6.0,12.5],"bounds":[3.5,10.0,8.5,15.0],"area":13.02143031,"path":"M6.956709,-10.190301L6.899738,-10.167518L6.842225,-10.146140L6.784204,-10.126180L6.725712,-10.107649L6.666782,-10.090560L6.607450,-10.074922L6.547753,-10.060745L6.487726,-10.048037L6.427405,-10.036806L6.366826,-10.027059L6.306027,-10.018801L6.245043,-10.012038L6.183911,-10.006774L6.122669,-10.003011L6.061353,-10.000753L6.000000,-10.000000L5.938647,-10.000753L5.877331,-10.003011L5.816089,-10.006774L5.754957,-10.012038L5.693973,-10.018801L5.633174,-10.027059L5.572595,-10.036806L5.512274,-10.048037L5.452247,-10.060745L5.392550,-10.074922L5.333218,-10.090560L5.274288,-10.107649L5.215796,-10.126180L5.157775,-10.146140L5.100262,-10.167518L5.043291,-10.190301L4.986897,-10.214476L4.931112,-10.240027L4.875972,-10.266939L4.821508,-10.295197L4.767755,-10.324783L4.714743,-10.355678L4.662506,-10.387866L4.611074,-10.421326L4.560480,-10.456038L4.510752,-10.491981L4.461921,-10.529134L4.417911,-10.564357L5.419368,-11.565815L5.434487,-11.556499L5.457812,-11.542904L5.481464,-11.529887L5.505428,-11.517453L5.529689,-11.505612L5.554235,-11.494369L5.579048,-11.483733L5.604115,-11.473708L5.629421,-11.464302L5.654950,-11.455519L5.680687,-11.447366L5.706616,-11.439846L5.732722,-11.432966L5.758989,-11.426728L5.785401,-11.421136L5.811942,-11.416195L5.838596,-11.411906L5.865348,-11.408273L5.892181,-11.405297L5.919079,-11.402980L5.946026,-11.401325L5.973005,-11.400331L6.000000,-11.400000L6.026995,-11.400331L6.053974,-11.401325L6.080921,-11.402980L6.107819,-11.405297L6.134652,-11.408273L6.161404,-11.411906L6.188058,-11.416195L6.214599,-11.421136L6.241011,-11.426728L6.267278,-11.432966L6.293384,-11.439846L6.319313,-11.447366L6.345050,-11.455519L6.370579,-11.464302L6.395885,-11.473708L6.420952,-11.483733L6.445765,-11.494369L6.470311,-11.505612L6.494572,-11.517453L6.518536,-11.529887L6.542188,-11.542904L6.565513,-11.556499L6.580632,-11.565815L7.582089,-10.564357L7.538079,-10.529134L7.489248,-10.491981L7.439520,-10.456038L7.388926,-10.421326L7.337494,-10.387866L7.285257,-10.355678L7.232245,-10.324783L7.178492,-10.295197L7.124028,-10.266939L7.068888,-10.240027L7.013103,-10.214476Z M3.667518,-11.600262L3.646140,-11.657775L3.626180,-11.715796L3.607649,-11.774288L3.590560,-11.833218L3.574922,-11.892550L3.560745,-11.952247L3.548037,-12.012274L3.536806,-12.072595L3.527059,-12.133174L3.518801,-12.193973L3.512038,-12.254957L3.506774,-12.316089L3.503011,-12.377331L3.500753,-12.438647L3.500000,-12.500000L3.500753,-12.561353L3.503011,-12.622669L3.506774,-12.683911L3.512038,-12.745043L3.518801,-12.806027L3.527059,-12.866826L3.536806,-12.927405L3.548037,-12.987726L3.560745,-13.047753L3.574922,-13.107450L3.590560,-13.166782L3.607649,-13.225712L3.626180,-13.284204L3.646140,-13.342225L3.667518,-13.399738L3.690301,-13.456709L3.714476,-13.513103L3.740027,-13.568888L3.766939,-13.624028L3.795197,-13.678492L3.824783,-13.732245L3.855678,-13.785257L3.887866,-13.837494L3.921326,-13.888926L3.956038,-13.939520L3.991981,-13.989248L4.029134,-14.038079L4.064357,-14.082089L5.065815,-13.080632L5.056499,-13.065513L5.042904,-13.042188L5.029887,-13.018536L5.017453,-12.994572L5.005612,-12.970311L4.994369,-12.945765L4.983733,-12.920952L4.973708,-12.895885L4.964302,-12.870579L4.955519,-12.845050L4.947366,-12.819313L4.939846,-12.793384L4.932966,-12.767278L4.926728,-12.741011L4.921136,-12.714599L4.916195,-12.688058L4.911906,-12.661404L4.908273,-12.634652L4.905297,-12.607819L4.902980,-12.580921L4.901325,-12.553974L4.900331,-12.526995L4.900000,-12.500000L4.900331,-12.473005L4.901325,-12.446026L4.902980,-12.419079L4.905297,-12.392181L4.908273,-12.365348L4.911906,-12.338596L4.916195,-12.311942L4.921136,-12.285401L4.926728,-12.258989L4.932966,-12.232722L4.939846,-12.206616L4.947366,-12.180687L4.955519,-12.154950L4.964302,-12.129421L4.973708,-12.104115L4.983733,-12.079048L4.994369,-12.054235L5.005612,-12.029689L5.017453,-12.005428L5.029887,-11.981464L5.042904,-11.957812L5.056499,-11.934487L5.065815,-11.919368L4.064357,-10.917911L4.029134,-10.961921L3.991981,-11.010752L3.956038,-11.060480L3.921326,-11.111074L3.887866,-11.162506L3.855678,-11.214743L3.824783,-11.267755L3.795197,-11.321508L3.766939,-11.375972L3.740027,-11.431112L3.714476,-11.486897L3.690301,-11.543291Z M8.332482,-13.399738L8.353860,-13.342225L8.373820,-13.284204L8.392351,-13.225712L8.409440,-13.166782L8.425078,-13.107450L8.439255,-13.047753L8.451963,-12.987726L8.463194,-12.927405L8.472941,-12.866826L8.481199,-12.806027L8.487962,-12.745043L8.493226,-12.683911L8.496989,-12.622669L8.499247,-12.561353L8.500000,-12.500000L8.499247,-12.438647L8.496989,-12.377331L8.493226,-12.316089L8.487962,-12.254957L8.481199,-12.193973L8.472941,-12.133174L8.463194,-12.072595L8.451963,-12.012274L8.439255,-11.952247L8.425078,-11.892550L8.409440,-11.833218L8.392351,-11.774288L8.373820,-11.715796L8.353860,-11.657775L8.332482,-11.600262L8.309699,-11.543291L8.285524,-11.486897L8.259973,-11.431112L8.233061,-11.375972L8.204803,-11.321508L8.175217,-11.267755L8.144322,-11.214743L8.112134,-11.162506L8.078674,-11.111074L8.043962,-11.060480L8.008019,-11.010752L7.970866,-10.961921L7.935643,-10.917911L6.934185,-11.919368L6.943501,-11.934487L6.957096,-11.957812L6.970113,-11.981464L6.982547,-12.005428L6.994388,-12.029689L7.005631,-12.054235L7.016267,-12.079048L7.026292,-12.104115L7.035698,-12.129421L7.044481,-12.154950L7.052634,-12.180687L7.060154,-12.206616L7.067034,-12.232722L7.073272,-12.258989L7.078864,-12.285401L7.083805,-12.311942L7.088094,-12.338596L7.091727,-12.365348L7.094703,-12.392181L7.097020,-12.419079L7.098675,-12.446026L7.099669,-12.473005L7.100000,-12.500000L7.099669,-12.526995L7.098675,-12.553974L7.097020,-12.580921L7.094703,-12.607819L7.091727,-12.634652L7.088094,-12.661404L7.083805,-12.688058L7.078864,-12.714599L7.073272,-12.741011L7.067034,-12.767278L7.060154,-12.793384L7.052634,-12.819313L7.044481,-12.845050L7.035698,-12.870579L7.026292,-12.895885L7.016267,-12.920952L7.005631,-12.945765L6.994388,-12.970311L6.982547,-12.994572L6.970113,-13.018536L6.957096,-13.042188L6.943501,-13.065513L6.934185,-13.080632L7.935643,-14.082089L7.970866,-14.038079L8.008019,-13.989248L8.043962,-13.939520L8.078674,-13.888926L8.112134,-13.837494L8.144322,-13.785257L8.175217,-13.732245L8.204803,-13.678492L8.233061,-13.624028L8.259973,-13.568888L8.285524,-13.513103L8.309699,-13.456709Z M5.100262,-14.832482L5.157775,-14.853860L5.215796,-14.873820L5.274288,-14.892351L5.333218,-14.909440L5.392550,-14.925078L5.452247,-14.939255L5.512274,-14.951963L5.572595,-14.963194L5.633174,-14.972941L5.693973,-14.981199L5.754957,-14.987962L5.816089,-14.993226L5.877331,-14.996989L5.938647,-14.999247L6.000000,-15.000000L6.061353,-14.999247L6.122669,-14.996989L6.183911,-14.993226L6.245043,-14.987962L6.306027,-14.981199L6.366826,-14.972941L6.427405,-14.963194L6.487726,-14.951963L6.547753,-14.939255L6.607450,-14.925078L6.666782,-14.909440L6.725712,-14.892351L6.784204,-14.873820L6.842225,-14.853860L6.899738,-14.832482L6.956709,-14.809699L7.013103,-14.785524L7.068888,-14.759973L7.124028,-14.733061L7.178492,-14.704803L7.232245,-14.675217L7.285257,-14.644322L7.337494,-14.612134L7.388926,-14.578674L7.439520,-14.543962L7.489248,-14.508019L7.538079,-14.470866L7.582089,-14.435643L6.580632,-13.434185L6.565513,-13.443501L6.542188,-13.457096L6.518536,-13.470113L6.494572,-13.482547L6.470311,-13.494388L6.445765,-13.505631L6.420952,-13.516267L6.395885,-13.526292L6.370579,-13.535698L6.345050,-13.544481L6.319313,-13.552634L6.293384,-13.560154L6.267278,-13.567034L6.241011,-13.573272L6.214599,-13.578864L6.188058,-13.583805L6.161404,-13.588094L6.134652,-13.591727L6.107819,-13.594703L6.080921,-13.597020L6.053974,-13.598675L6.026995,-13.599669L6.000000,-13.600000L5.973005,-13.599669L5.946026,-13.598675L5.919079,-13.597020L5.892181,-13.594703L5.865348,-13.591727L5.838596,-13.588094L5.811942,-13.583805L5.785401,-13.578864L5.758989,-13.573272L5.732722,-13.567034L5.706616,-13.560154L5.680687,-13.552634L5.654950,-13.544481L5.629421,-13.535698L5.604115,-13.526292L5.579048,-13.516267L5.554235,-13.505631L5.529689,-13.494388L5.505428,-13.482547L5.481464,-13.470113L5.457812,-13.457096L5.434487,-13.443501L5.419368,-13.434185L4.417911,-14.435643L4.461921,-14.470866L4.510752,-14.508019L4.560480,-14.543962L4.611074,-14.578674L4.662506,-14.612134L4.714743,-14.644322L4.767755,-14.675217L4.821508,-14.704803L4.875972,-14.733061L4.931112,-14.759973L4.986897,-14.785524L5.043291,-14.809699Z"}},{"kind":"reshaped","title":"形状变化","label":"TP4.1","manual":"","reviewed":false,"note":"","delta":[0.0,0.0],"before_only":{"area":1.5706387,"path":"M7.000000,-7.000000L6.999699,-6.975459L6.998795,-6.950932L6.997290,-6.926435L6.995185,-6.901983L6.992480,-6.877589L6.989177,-6.853270L6.985278,-6.829038L6.980785,-6.804910L6.975702,-6.780899L6.970031,-6.757020L6.963776,-6.733287L6.956940,-6.709715L6.949528,-6.686318L6.941544,-6.663110L6.932993,-6.640105L6.923880,-6.617317L6.914210,-6.594759L6.903989,-6.572445L6.893224,-6.550389L6.881921,-6.528603L6.870087,-6.507102L6.857729,-6.485897L6.844854,-6.465002L6.831470,-6.444430L6.817585,-6.424192L6.803208,-6.404301L6.788346,-6.384768L6.773010,-6.365607L6.757209,-6.346827L6.740951,-6.328441L6.724247,-6.310459L6.707107,-6.292893L6.689541,-6.275753L6.671559,-6.259049L6.653173,-6.242791L6.634393,-6.226990L6.615232,-6.211654L6.595699,-6.196792L6.575808,-6.182415L6.555570,-6.168530L6.534998,-6.155146L6.514103,-6.142271L6.492898,-6.129913L6.471397,-6.118079L6.449611,-6.106776L6.427555,-6.096011L6.405241,-6.085790L6.382683,-6.076120L6.359895,-6.067007L6.336890,-6.058456L6.313682,-6.050472L6.290285,-6.043060L6.266713,-6.036224L6.242980,-6.029969L6.219101,-6.024298L6.195090,-6.019215L6.170962,-6.014722L6.146730,-6.010823L6.122411,-6.007520L6.098017,-6.004815L6.073565,-6.002710L6.049068,-6.001205L6.024541,-6.000301L6.000000,-6.000000L5.975459,-6.000301L5.950932,-6.001205L5.926435,-6.002710L5.901983,-6.004815L5.877589,-6.007520L5.853270,-6.010823L5.829038,-6.014722L5.804910,-6.019215L5.780899,-6.024298L5.757020,-6.029969L5.733287,-6.036224L5.709715,-6.043060L5.686318,-6.050472L5.663110,-6.058456L5.640105,-6.067007L5.617317,-6.076120L5.594759,-6.085790L5.572445,-6.096011L5.550389,-6.106776L5.528603,-6.118079L5.507102,-6.129913L5.485897,-6.142271L5.465002,-6.155146L5.444430,-6.168530L5.424192,-6.182415L5.404301,-6.196792L5.384768,-6.211654L5.365607,-6.226990L5.346827,-6.242791L5.328441,-6.259049L5.310459,-6.275753L5.292893,-6.292893L5.275753,-6.310459L5.259049,-6.328441L5.242791,-6.346827L5.226990,-6.365607L5.211654,-6.384768L5.196792,-6.404301L5.182415,-6.424192L5.168530,-6.444430L5.155146,-6.465002L5.142271,-6.485897L5.129913,-6.507102L5.118079,-6.528603L5.106776,-6.550389L5.096011,-6.572445L5.085790,-6.594759L5.076120,-6.617317L5.067007,-6.640105L5.058456,-6.663110L5.050472,-6.686318L5.043060,-6.709715L5.036224,-6.733287L5.029969,-6.757020L5.024298,-6.780899L5.019215,-6.804910L5.014722,-6.829038L5.010823,-6.853270L5.007520,-6.877589L5.004815,-6.901983L5.002710,-6.926435L5.001205,-6.950932L5.000301,-6.975459L5.000000,-7.000000Z"},"after_only":{"area":0.0,"path":""},"area_delta":-1.5706387,"area_percent":-7.853,"before":0,"after":0,"before_ids":[0],"after_ids":[0],"old_group":null,"new_group":null},{"kind":"reshaped","title":"形状变化","label":"TP5.1","manual":"","reviewed":false,"note":"","delta":[0.0,0.0],"before_only":{"area":0.062825567,"path":"M15.200000,-7.000000L15.199940,-6.995092L15.199759,-6.990186L15.199458,-6.985287L15.199037,-6.980397L15.198496,-6.975518L15.197835,-6.970654L15.197056,-6.965808L15.196157,-6.960982L15.195140,-6.956180L15.194006,-6.951404L15.192755,-6.946657L15.191388,-6.941943L15.189906,-6.937264L15.188309,-6.932622L15.186599,-6.928021L15.184776,-6.923463L15.182842,-6.918952L15.180798,-6.914489L15.178645,-6.910078L15.176384,-6.905721L15.174017,-6.901420L15.171546,-6.897179L15.168971,-6.893000L15.166294,-6.888886L15.163517,-6.884838L15.160642,-6.880860L15.157669,-6.876954L15.154602,-6.873121L15.151442,-6.869365L15.148190,-6.865688L15.144849,-6.862092L15.141421,-6.858579L15.137908,-6.855151L15.134312,-6.851810L15.130635,-6.848558L15.126879,-6.845398L15.123046,-6.842331L15.119140,-6.839358L15.115162,-6.836483L15.111114,-6.833706L15.107000,-6.831029L15.102821,-6.828454L15.098580,-6.825983L15.094279,-6.823616L15.089922,-6.821355L15.085511,-6.819202L15.081048,-6.817158L15.076537,-6.815224L15.071979,-6.813401L15.067378,-6.811691L15.062736,-6.810094L15.058057,-6.808612L15.053343,-6.807245L15.048596,-6.805994L15.043820,-6.804860L15.039018,-6.803843L15.034192,-6.802944L15.029346,-6.802165L15.024482,-6.801504L15.019603,-6.800963L15.014713,-6.800542L15.009814,-6.800241L15.004908,-6.800060L15.000000,-6.800000L14.995092,-6.800060L14.990186,-6.800241L14.985287,-6.800542L14.980397,-6.800963L14.975518,-6.801504L14.970654,-6.802165L14.965808,-6.802944L14.960982,-6.803843L14.956180,-6.804860L14.951404,-6.805994L14.946657,-6.807245L14.941943,-6.808612L14.937264,-6.810094L14.932622,-6.811691L14.928021,-6.813401L14.923463,-6.815224L14.918952,-6.817158L14.914489,-6.819202L14.910078,-6.821355L14.905721,-6.823616L14.901420,-6.825983L14.897179,-6.828454L14.893000,-6.831029L14.888886,-6.833706L14.884838,-6.836483L14.880860,-6.839358L14.876954,-6.842331L14.873121,-6.845398L14.869365,-6.848558L14.865688,-6.851810L14.862092,-6.855151L14.858579,-6.858579L14.855151,-6.862092L14.851810,-6.865688L14.848558,-6.869365L14.845398,-6.873121L14.842331,-6.876954L14.839358,-6.880860L14.836483,-6.884838L14.833706,-6.888886L14.831029,-6.893000L14.828454,-6.897179L14.825983,-6.901420L14.823616,-6.905721L14.821355,-6.910078L14.819202,-6.914489L14.817158,-6.918952L14.815224,-6.923463L14.813401,-6.928021L14.811691,-6.932622L14.810094,-6.937264L14.808612,-6.941943L14.807245,-6.946657L14.805994,-6.951404L14.804860,-6.956180L14.803843,-6.960982L14.802944,-6.965808L14.802165,-6.970654L14.801504,-6.975518L14.800963,-6.980397L14.800542,-6.985287L14.800241,-6.990186L14.800060,-6.995092L14.800000,-7.000000Z"},"after_only":{"area":0.0,"path":""},"area_delta":-0.062825567,"area_percent":-0.314,"before":2,"after":5,"before_ids":[2],"after_ids":[5],"old_group":null,"new_group":null},{"kind":"reshaped","title":"形状变化","label":"TP2.1","manual":"","reviewed":false,"note":"","delta":[0.0,0.0],"before_only":{"area":4.908245634,"path":"M16.249624,-12.530677L16.250000,-12.500000L16.249624,-12.469323L16.248494,-12.438665L16.246613,-12.408044L16.243981,-12.377479L16.240599,-12.346987L16.236471,-12.316587L16.231597,-12.286298L16.225982,-12.256137L16.219628,-12.226123L16.212539,-12.196275L16.204720,-12.166609L16.196175,-12.137144L16.186910,-12.107898L16.176930,-12.078888L16.166241,-12.050131L16.154849,-12.021646L16.142762,-11.993448L16.129987,-11.965556L16.116530,-11.937986L16.102402,-11.910754L16.087609,-11.883877L16.072161,-11.857372L16.056067,-11.831253L16.039337,-11.805537L16.021981,-11.780240L16.004009,-11.755376L15.985433,-11.730961L15.966263,-11.707008L15.946511,-11.683534L15.926189,-11.660551L15.905309,-11.638074L15.883883,-11.616117L15.861926,-11.594691L15.839449,-11.573811L15.816466,-11.553489L15.792992,-11.533737L15.769039,-11.514567L15.744624,-11.495991L15.719760,-11.478019L15.694463,-11.460663L15.668747,-11.443933L15.642628,-11.427839L15.616123,-11.412391L15.589246,-11.397598L15.562014,-11.383470L15.534444,-11.370013L15.506552,-11.357238L15.478354,-11.345151L15.449869,-11.333759L15.421112,-11.323070L15.392102,-11.313090L15.362856,-11.303825L15.333391,-11.295280L15.303725,-11.287461L15.273877,-11.280372L15.243863,-11.274018L15.213702,-11.268403L15.183413,-11.263529L15.153013,-11.259401L15.122521,-11.256019L15.091956,-11.253387L15.061335,-11.251506L15.030677,-11.250376L15.000000,-11.250000L14.969323,-11.250376L14.938665,-11.251506L14.908044,-11.253387L14.877479,-11.256019L14.846987,-11.259401L14.816587,-11.263529L14.786298,-11.268403L14.756137,-11.274018L14.726123,-11.280372L14.696275,-11.287461L14.666609,-11.295280L14.637144,-11.303825L14.607898,-11.313090L14.578888,-11.323070L14.550131,-11.333759L14.521646,-11.345151L14.493448,-11.357238L14.465556,-11.370013L14.437986,-11.383470L14.410754,-11.397598L14.383877,-11.412391L14.357372,-11.427839L14.331253,-11.443933L14.305537,-11.460663L14.280240,-11.478019L14.255376,-11.495991L14.230961,-11.514567L14.207008,-11.533737L14.183534,-11.553489L14.160551,-11.573811L14.138074,-11.594691L14.116117,-11.616117L14.094691,-11.638074L14.073811,-11.660551L14.053489,-11.683534L14.033737,-11.707008L14.014567,-11.730961L13.995991,-11.755376L13.978019,-11.780240L13.960663,-11.805537L13.943933,-11.831253L13.927839,-11.857372L13.912391,-11.883877L13.897598,-11.910754L13.883470,-11.937986L13.870013,-11.965556L13.857238,-11.993448L13.845151,-12.021646L13.833759,-12.050131L13.823070,-12.078888L13.813090,-12.107898L13.803825,-12.137144L13.795280,-12.166609L13.787461,-12.196275L13.780372,-12.226123L13.774018,-12.256137L13.768403,-12.286298L13.763529,-12.316587L13.759401,-12.346987L13.756019,-12.377479L13.753387,-12.408044L13.751506,-12.438665L13.750376,-12.469323L13.750000,-12.500000L13.750376,-12.530677L13.751506,-12.561335L13.753387,-12.591956L13.756019,-12.622521L13.759401,-12.653013L13.763529,-12.683413L13.768403,-12.713702L13.774018,-12.743863L13.780372,-12.773877L13.787461,-12.803725L13.795280,-12.833391L13.803825,-12.862856L13.813090,-12.892102L13.823070,-12.921112L13.833759,-12.949869L13.845151,-12.978354L13.857238,-13.006552L13.870013,-13.034444L13.883470,-13.062014L13.897598,-13.089246L13.912391,-13.116123L13.927839,-13.142628L13.943933,-13.168747L13.960663,-13.194463L13.978019,-13.219760L13.995991,-13.244624L14.014567,-13.269039L14.033737,-13.292992L14.053489,-13.316466L14.073811,-13.339449L14.094691,-13.361926L14.116117,-13.383883L14.138074,-13.405309L14.160551,-13.426189L14.183534,-13.446511L14.207008,-13.466263L14.230961,-13.485433L14.255376,-13.504009L14.280240,-13.521981L14.305537,-13.539337L14.331253,-13.556067L14.357372,-13.572161L14.383877,-13.587609L14.410754,-13.602402L14.437986,-13.616530L14.465556,-13.629987L14.493448,-13.642762L14.521646,-13.654849L14.550131,-13.666241L14.578888,-13.676930L14.607898,-13.686910L14.637144,-13.696175L14.666609,-13.704720L14.696275,-13.712539L14.726123,-13.719628L14.756137,-13.725982L14.786298,-13.731597L14.816587,-13.736471L14.846987,-13.740599L14.877479,-13.743981L14.908044,-13.746613L14.938665,-13.748494L14.969323,-13.749624L15.000000,-13.750000L15.030677,-13.749624L15.061335,-13.748494L15.091956,-13.746613L15.122521,-13.743981L15.153013,-13.740599L15.183413,-13.736471L15.213702,-13.731597L15.243863,-13.725982L15.273877,-13.719628L15.303725,-13.712539L15.333391,-13.704720L15.362856,-13.696175L15.392102,-13.686910L15.421112,-13.676930L15.449869,-13.666241L15.478354,-13.654849L15.506552,-13.642762L15.534444,-13.629987L15.562014,-13.616530L15.589246,-13.602402L15.616123,-13.587609L15.642628,-13.572161L15.668747,-13.556067L15.694463,-13.539337L15.719760,-13.521981L15.744624,-13.504009L15.769039,-13.485433L15.792992,-13.466263L15.816466,-13.446511L15.839449,-13.426189L15.861926,-13.405309L15.883883,-13.383883L15.905309,-13.361926L15.926189,-13.339449L15.946511,-13.316466L15.966263,-13.292992L15.985433,-13.269039L16.004009,-13.244624L16.021981,-13.219760L16.039337,-13.194463L16.056067,-13.168747L16.072161,-13.142628L16.087609,-13.116123L16.102402,-13.089246L16.116530,-13.062014L16.129987,-13.034444L16.142762,-13.006552L16.154849,-12.978354L16.166241,-12.949869L16.176930,-12.921112L16.186910,-12.892102L16.196175,-12.862856L16.204720,-12.833391L16.212539,-12.803725L16.219628,-12.773877L16.225982,-12.743863L16.231597,-12.713702L16.236471,-12.683413L16.240599,-12.653013L16.243981,-12.622521L16.246613,-12.591956L16.248494,-12.561335Z"},"after_only":{"area":0.0,"path":""},"area_delta":-4.908245634,"area_percent":-25.0,"before":3,"after":6,"before_ids":[3],"after_ids":[6],"old_group":null,"new_group":null},{"kind":"reshaped","title":"形状变化","label":"TP3.1","manual":"","reviewed":false,"note":"","delta":[0.0,0.0],"before_only":{"area":1.165834152,"path":"M26.165064,-11.919874L26.165064,-13.080126L26.500000,-12.500000Z M25.250000,-10.334936L24.580126,-10.334936L25.584937,-10.915063Z M22.750000,-10.334936L22.415063,-10.915063L23.419874,-10.334936Z M21.500000,-12.500000L21.834936,-13.080126L21.834936,-11.919874Z M22.750000,-14.665064L23.419874,-14.665064L22.415063,-14.084937Z M25.250000,-14.665064L25.584937,-14.084937L24.580126,-14.665064Z"},"after_only":{"area":1.165834152,"path":"M24.580126,-14.665064L23.419874,-14.665064L24.000000,-15.000000Z M26.165064,-13.750000L26.165064,-13.080126L25.584937,-14.084937Z M26.165064,-11.250000L25.584937,-10.915063L26.165064,-11.919874Z M24.000000,-10.000000L23.419874,-10.334936L24.580126,-10.334936Z M21.834936,-11.250000L21.834936,-11.919874L22.415063,-10.915063Z M21.834936,-13.750000L22.415063,-14.084937L21.834936,-13.080126Z"},"area_delta":0.0,"area_percent":0.0,"before":4,"after":7,"before_ids":[4],"after_ids":[7],"old_group":null,"new_group":null}],"before_only_area":14.319095703,"after_only_area":1.165834152,"outline":"M2.000000,-0.000000L28.000000,-0.000000L28.049082,-0.000602L28.098135,-0.002409L28.147129,-0.005419L28.196034,-0.009631L28.244821,-0.015041L28.293461,-0.021647L28.341924,-0.029445L28.390181,-0.038429L28.438202,-0.048596L28.485960,-0.059937L28.533426,-0.072448L28.580569,-0.086119L28.627363,-0.100944L28.673780,-0.116912L28.719790,-0.134014L28.765367,-0.152241L28.810483,-0.171580L28.855110,-0.192021L28.899223,-0.213551L28.942793,-0.236157L28.985796,-0.259826L29.028205,-0.284543L29.069995,-0.310293L29.111140,-0.337061L29.151616,-0.364830L29.191399,-0.393585L29.230463,-0.423307L29.268787,-0.453979L29.306346,-0.485582L29.343118,-0.518098L29.379081,-0.551506L29.414214,-0.585786L29.448494,-0.620919L29.481902,-0.656882L29.514418,-0.693654L29.546021,-0.731213L29.576693,-0.769537L29.606415,-0.808601L29.635170,-0.848384L29.662939,-0.888860L29.689707,-0.930005L29.715457,-0.971795L29.740174,-1.014204L29.763843,-1.057207L29.786449,-1.100777L29.807979,-1.144890L29.828420,-1.189517L29.847759,-1.234633L29.865986,-1.280210L29.883088,-1.326220L29.899056,-1.372637L29.913881,-1.419431L29.927552,-1.466574L29.940063,-1.514040L29.951404,-1.561798L29.961571,-1.609819L29.970555,-1.658076L29.978353,-1.706539L29.984959,-1.755179L29.990369,-1.803966L29.994581,-1.852871L29.997591,-1.901865L29.999398,-1.950918L30.000000,-2.000000L30.000000,-16.000000L29.999398,-16.049082L29.997591,-16.098135L29.994581,-16.147129L29.990369,-16.196034L29.984959,-16.244821L29.978353,-16.293461L29.970555,-16.341924L29.961571,-16.390181L29.951404,-16.438202L29.940063,-16.485960L29.927552,-16.533426L29.913881,-16.580569L29.899056,-16.627363L29.883088,-16.673780L29.865986,-16.719790L29.847759,-16.765367L29.828420,-16.810483L29.807979,-16.855110L29.786449,-16.899223L29.763843,-16.942793L29.740174,-16.985796L29.715457,-17.028205L29.689707,-17.069995L29.662939,-17.111140L29.635170,-17.151616L29.606415,-17.191399L29.576693,-17.230463L29.546021,-17.268787L29.514418,-17.306346L29.481902,-17.343118L29.448494,-17.379081L29.414214,-17.414214L29.379081,-17.448494L29.343118,-17.481902L29.306346,-17.514418L29.268787,-17.546021L29.230463,-17.576693L29.191399,-17.606415L29.151616,-17.635170L29.111140,-17.662939L29.069995,-17.689707L29.028205,-17.715457L28.985796,-17.740174L28.942793,-17.763843L28.899223,-17.786449L28.855110,-17.807979L28.810483,-17.828420L28.765367,-17.847759L28.719790,-17.865986L28.673780,-17.883088L28.627363,-17.899056L28.580569,-17.913881L28.533426,-17.927552L28.485960,-17.940063L28.438202,-17.951404L28.390181,-17.961571L28.341924,-17.970555L28.293461,-17.978353L28.244821,-17.984959L28.196034,-17.990369L28.147129,-17.994581L28.098135,-17.997591L28.049082,-17.999398L28.000000,-18.000000L2.000000,-18.000000L1.950918,-17.999398L1.901865,-17.997591L1.852871,-17.994581L1.803966,-17.990369L1.755179,-17.984959L1.706539,-17.978353L1.658076,-17.970555L1.609819,-17.961571L1.561798,-17.951404L1.514040,-17.940063L1.466574,-17.927552L1.419431,-17.913881L1.372637,-17.899056L1.326220,-17.883088L1.280210,-17.865986L1.234633,-17.847759L1.189517,-17.828420L1.144890,-17.807979L1.100777,-17.786449L1.057207,-17.763843L1.014204,-17.740174L0.971795,-17.715457L0.930005,-17.689707L0.888860,-17.662939L0.848384,-17.635170L0.808601,-17.606415L0.769537,-17.576693L0.731213,-17.546021L0.693654,-17.514418L0.656882,-17.481902L0.620919,-17.448494L0.585786,-17.414214L0.551506,-17.379081L0.518098,-17.343118L0.485582,-17.306346L0.453979,-17.268787L0.423307,-17.230463L0.393585,-17.191399L0.364830,-17.151616L0.337061,-17.111140L0.310293,-17.069995L0.284543,-17.028205L0.259826,-16.985796L0.236157,-16.942793L0.213551,-16.899223L0.192021,-16.855110L0.171580,-16.810483L0.152241,-16.765367L0.134014,-16.719790L0.116912,-16.673780L0.100944,-16.627363L0.086119,-16.580569L0.072448,-16.533426L0.059937,-16.485960L0.048596,-16.438202L0.038429,-16.390181L0.029445,-16.341924L0.021647,-16.293461L0.015041,-16.244821L0.009631,-16.196034L0.005419,-16.147129L0.002409,-16.098135L0.000602,-16.049082L0.000000,-16.000000L0.000000,-2.000000L0.000602,-1.950918L0.002409,-1.901865L0.005419,-1.852871L0.009631,-1.803966L0.015041,-1.755179L0.021647,-1.706539L0.029445,-1.658076L0.038429,-1.609819L0.048596,-1.561798L0.059937,-1.514040L0.072448,-1.466574L0.086119,-1.419431L0.100944,-1.372637L0.116912,-1.326220L0.134014,-1.280210L0.152241,-1.234633L0.171580,-1.189517L0.192021,-1.144890L0.213551,-1.100777L0.236157,-1.057207L0.259826,-1.014204L0.284543,-0.971795L0.310293,-0.930005L0.337061,-0.888860L0.364830,-0.848384L0.393585,-0.808601L0.423307,-0.769537L0.453979,-0.731213L0.485582,-0.693654L0.518098,-0.656882L0.551506,-0.620919L0.585786,-0.585786L0.620919,-0.551506L0.656882,-0.518098L0.693654,-0.485582L0.731213,-0.453979L0.769537,-0.423307L0.808601,-0.393585L0.848384,-0.364830L0.888860,-0.337061L0.930005,-0.310293L0.971795,-0.284543L1.014204,-0.259826L1.057207,-0.236157L1.100777,-0.213551L1.144890,-0.192021L1.189517,-0.171580L1.234633,-0.152241L1.280210,-0.134014L1.326220,-0.116912L1.372637,-0.100944L1.419431,-0.086119L1.466574,-0.072448L1.514040,-0.059937L1.561798,-0.048596L1.609819,-0.038429L1.658076,-0.029445L1.706539,-0.021647L1.755179,-0.015041L1.803966,-0.009631L1.852871,-0.005419L1.901865,-0.002409L1.950918,-0.000602Z","bounds":[0.0,0.0,30.0,18.0]},"history":null,"production":null,"links":[]}</script>
+<script>'use strict';
+const $ = (id) => document.getElementById(id);
+const local = document.documentElement.dataset.app === 'true';
+// A pristine copy produces a standalone document even after an import or a search.
+const template = document.documentElement.cloneNode(true);
+template.querySelector('#data').textContent = '';
+const node = (tag, text, name) => {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (name) el.className = name;
+  return el;
+};
+function svg(tag, attrs, text) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function icon(id) {
+  const el = svg('svg', { 'aria-hidden': 'true' });
+  el.append(svg('use', { href: '#' + id }));
+  return el;
+}
+function button(label, action, name) {
+  const el = node('button', label, name);
+  el.type = 'button';
+  el.onclick = action;
+  return el;
+}
+const press = (el, value) => el.setAttribute('aria-pressed', !!value);
+const fmt = (n) => String(+n.toFixed(4));
+const sign = (n) => (n > 0 ? '+' : '') + fmt(n);
+const size = (bounds) => [bounds[2] - bounds[0], bounds[3] - bounds[1]];
+const pair = (xy) => xy.map(fmt).join(' × ');
+const position = (xy) => xy.map(fmt).join(', ');
+const sides = (c, v) => [c.old_group || v.before[c.before], c.new_group || v.after[c.after]];
+const boards = (s) =>
+  s
+    .replace(/^simulated-factory\.json$/, '模拟制作稿 · A')
+    .replace(/^coupon-([ABS])\.json$/i, 'Coupon $1')
+    .replace(/^geometry-([AB])\.json$/, '异形样例 $1')
+    .replace(/\.eprj3$/i, '');
+let result,
+  key,
+  view,
+  selected,
+  mode,
+  filtered,
+  first,
+  second,
+  currentSample = 'board';
+let related, linksLabel;
+let layers, labels, extents, origin, scale, fitScale, drag;
+const canvas = $('board');
+
+function boundsOf(items) {
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const o of items)
+    if (o) {
+      const b = o.bounds;
+      for (let i = 0; i < 4; i++) box[i] = (i < 2 ? Math.min : Math.max)(box[i], b[i]);
+    }
+  return box;
+}
+function metric(c) {
+  const [a, b] = sides(c, view);
+  if (!a || !b) return '中心 (' + position((a || b).center) + ') mm';
+  if (c.kind === 'reshaped' && c.area_delta === 0) return '轮廓改变 · 面积相同';
+  const parts = [];
+  if (c.delta.some(Boolean)) parts.push('ΔX ' + sign(c.delta[0]) + '  ΔY ' + sign(c.delta[1]) + ' mm');
+  if (c.before_ids.length + c.after_ids.length > 2)
+    parts.push(c.before_ids.length + ' → ' + c.after_ids.length + ' 窗');
+  if (c.area_percent !== null && (c.area_percent || !parts.length))
+    parts.push('面积 ' + sign(c.area_percent) + '%');
+  return parts.join(' · ');
+}
+function switchTo(next) {
+  $('toast').hidden = true;
+  key = next;
+  view = result[key];
+  first = key === 'production' ? '制作稿' : '旧版';
+  second = key === 'history' ? '制作稿' : '新版';
+  related = new Map();
+  for (const link of key === 'production' ? [] : result.links) {
+    if (!related.has(link[key])) related.set(link[key], []);
+    related.get(link[key]).push(link[key === 'design' ? 'history' : 'design']);
+  }
+  linksLabel = key === 'design' ? '历史调整' : '本次改动';
+  $('history').hidden = !result.history;
+  $('production').hidden = !result.production;
+  $('simulation').hidden = !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
+  for (const id of ['design', 'history', 'production']) {
+    press($(id), id === key);
+    $(id).querySelector('b').textContent = result[id]?.changes.length ?? 0;
+  }
+  const [a, b] = view.files.map(boards);
+  $('title').replaceChildren(a, node('span', '→'), b);
+  $('title').title = view.files.join(' → ');
+  document.querySelector('[data-view=old]').textContent = first;
+  document.querySelector('[data-view=new]').textContent = second;
+  $('total').textContent = view.changes.length;
+  $('numbers').replaceChildren(
+    '开口 ',
+    node('b', view.before.length),
+    ' → ',
+    node('b', view.after.length),
+    '　不变 ',
+    node('b', view.unchanged),
+    '　待核归属 ',
+    node('b', view.changes.filter((c) => c.manual).length),
+  );
+  $('basis').textContent =
+    view.basis +
+    (view.offset.some(Boolean) ? ' · 平移 (' + position(view.offset) + ') mm' : ' · 无偏移');
+  if (view.input_offsets) {
+    $('basis').textContent =
+      '旧版坐标系 · 制作稿 (' +
+      position(view.input_offsets[0]) +
+      ') ／ 新版 (' +
+      position(view.input_offsets[1]) +
+      ') mm';
+  }
+  $('basis').title =
+    (view.input_bases ? view.input_bases.join(' / ') + ' · ' : '') + $('basis').textContent;
+  $('dimensions').textContent = view.bounds ? pair(size(view.bounds)) + ' mm' : '单位 mm';
+  $('query').value = '';
+  $('kind').replaceChildren(
+    new Option('全部差异', 'all'),
+    new Option('未复核', 'pending'),
+    new Option('待核归属', 'manual'),
+  );
+  if (related.size) $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')', 'linked'));
+  for (const [type, title] of new Map(view.changes.map((c) => [c.kind, c.title]))) {
+    $('kind').add(new Option(title, type));
+  }
+  $('disclaimer').textContent =
+    ([a, b].some((n) => n.includes('模拟制作稿')) ? '制作稿为模拟数据。' : '') +
+    '结果供工艺复核使用，钢网能否复用请由工艺人员确认。';
+  mode = key === 'production' ? 'diff' : 'both';
+  selected = -1;
+  extents = boundsOf([
+    ...view.before,
+    ...view.after,
+    { bounds: view.bounds || [Infinity, Infinity, -Infinity, -Infinity] },
+  ]);
+  showRows();
+  $('rows').scrollTop = 0;
+  renderBoard();
+}
+
+// Replacing the SVG groups also drops their transform. Always restore a viewport.
+function renderBoard({ keepViewport = false } = {}) {
+  for (const el of document.querySelectorAll('[data-view]')) press(el, el.dataset.view === mode);
+  for (const el of document.querySelectorAll('[data-side]'))
+    el.hidden = !['both', 'diff'].includes(mode) && el.dataset.side !== mode;
+  const diff = mode === 'diff';
+  $('areaBar').hidden = !diff;
+  $('unchanged').hidden = diff;
+  $('first').textContent = (diff ? '仅' : '') + first;
+  $('second').textContent = (diff ? '仅' : '') + second;
+  const focus = view.changes[selected];
+  const amount = (value) => (value > 0 && value < 0.0001 ? '<0.0001' : fmt(value));
+  const oldArea = amount(focus ? focus.before_only.area : view.before_only_area);
+  const newArea = amount(focus ? focus.after_only.area : view.after_only_area);
+  $('areaBar').replaceChildren(
+    node('span', focus ? '当前项' : '全板'),
+    node('b', '仅' + first + ' ' + oldArea),
+    node('b', '仅' + second + ' ' + newArea),
+    'mm²',
+  );
+  canvas.classList.toggle('difference', diff);
+  layers = svg('g', {});
+  labels = svg('g', {});
+  canvas.replaceChildren(layers, labels);
+  if (view.outline) layers.append(svg('path', { d: view.outline, class: 'outline' }));
+  for (const [side, items, ids] of [
+    ['old', view.before, 'before_ids'],
+    ['new', view.after, 'after_ids'],
+  ]) {
+    const index = new Map();
+    view.changes.forEach((c, i) => c[ids].forEach((j) => index.set(j, i)));
+    items.forEach((o, j) => {
+      const i = index.get(j);
+      if (i === undefined ? side === 'new' : !diff && mode !== 'both' && mode !== side) return;
+      let style = diff ? 'context-shape' : i === undefined ? 'fixed' : side;
+      if (selected >= 0 && selected !== i) style += ' faint';
+      const el = svg('path', { d: o.path, class: style });
+      if (i !== undefined) el.dataset.index = i;
+      const title = i !== undefined ? view.changes[i].label : o.ref ? o.ref + '.' + o.pin : '未变开口';
+      el.append(svg('title', {}, title + '  ' + fmt(o.area) + ' mm²'));
+      layers.append(el);
+    });
+  }
+  if (diff)
+    view.changes.forEach((c, i) => {
+      for (const [side, region, label] of [
+        ['old', c.before_only, first],
+        ['new', c.after_only, second],
+      ]) {
+        if (!region.path) continue;
+        const path = svg('path', {
+          d: region.path,
+          class: side + (selected >= 0 && i !== selected ? ' faint' : ''),
+        });
+        path.dataset.index = i;
+        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + amount(region.area) + ' mm²'));
+        layers.append(path);
+      }
+    });
+  if (keepViewport) draw();
+  else resetZoom();
+}
+function frame(box, localView) {
+  const [w, h] = size(box);
+  const W = canvas.clientWidth,
+    H = canvas.clientHeight;
+  const freeW = Math.max(W * 0.55, W - 100),
+    freeH = Math.max(H * 0.5, H - 97);
+  const z = Math.min(freeW / Math.max(w, 0.000001), freeH / Math.max(h, 0.000001));
+  if (!localView) fitScale = z;
+  origin = [(box[0] + box[2]) / 2, -(box[1] + box[3]) / 2];
+  scale = localView ? Math.max(fitScale, z * 0.72) : z;
+  draw();
+}
+function resetZoom() {
+  frame(extents, false);
+  if (selected >= 0) frame(boundsOf(sides(view.changes[selected], view)), true);
+}
+function draw() {
+  const W = canvas.clientWidth,
+    H = canvas.clientHeight;
+  const x = W / 2 - origin[0] * scale,
+    y = H / 2 - origin[1] * scale;
+  layers.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + scale + ')');
+  $('zoom').textContent = Math.round((scale / fitScale) * 100) + '%';
+  const unit = 10 ** Math.floor(Math.log10(78 / scale));
+  const mm = [5, 2, 1].find((v) => v * unit * scale <= 78) * unit;
+  $('scale').textContent = +mm.toPrecision(3) + ' mm';
+  $('scale').style.width = mm * scale + 'px';
+  labels.replaceChildren();
+  if (selected >= 0 || view.changes.length > 24) return;
+  // Keep callouts out of the paste geometry. Fall back to a plain path on dense boards.
+  const project = (b) => [x + b[0] * scale, y - b[3] * scale, x + b[2] * scale, y - b[1] * scale];
+  const used = [...view.before, ...view.after].map((o) => project(o.bounds));
+  view.changes.forEach((c, i) => {
+    if (c.manual || (mode === 'old' && !c.before_ids.length) || (mode === 'new' && !c.after_ids.length))
+      return;
+    const [l, t, r, b] = project(boundsOf(sides(c, view)));
+    const cx = (l + r) / 2,
+      cy = (t + b) / 2,
+      w = 16 + c.label.length * 7,
+      h = 20;
+    if (cx < 0 || cy < 0 || cx > W || cy > H || w > 130) return;
+    const options = [
+      [cx - w / 2, t - 36],
+      [cx - w / 2, b + 16],
+      [r + 18, cy - 10],
+      [l - w - 18, cy - 10],
+      [l - w, t - 31],
+      [r, t - 31],
+      [r + 18, t - 27],
+      [r + 18, b + 7],
+      [l - w - 18, t - 27],
+      [l - w - 18, b + 7],
+    ];
+    for (const [u, v] of options) {
+      if (
+        u < 8 ||
+        v < 35 ||
+        u + w > W - 8 ||
+        v + h > H - 32 ||
+        used.some((z) => u < z[2] + 3 && u + w > z[0] - 3 && v < z[3] + 3 && v + h > z[1] - 3)
+      )
+        continue;
+      used.push([u, v, u + w, v + h]);
+      const color = c.kind === 'removed' || mode === 'old' ? '#ffc36c' : '#82eed4';
+      const g = svg('g', { 'data-index': i, cursor: 'pointer' });
+      g.append(
+        svg('line', {
+          x1: Math.min(r, Math.max(l, u + w / 2)),
+          y1: Math.min(b, Math.max(t, v + h / 2)),
+          x2: u + w / 2,
+          y2: v + h / 2,
+          stroke: color,
+          opacity: '.72',
+        }),
+        svg('rect', {
+          x: u,
+          y: v,
+          width: w,
+          height: h,
+          rx: 4,
+          fill: '#173244',
+          stroke: color,
+          'stroke-opacity': '.48',
+        }),
+        svg(
+          'text',
+          {
+            x: u + w / 2,
+            y: v + 14,
+            'text-anchor': 'middle',
+            'font-family': 'monospace',
+            'font-size': 12,
+            fill: color,
+          },
+          c.label,
+        ),
+      );
+      labels.append(g);
+      break;
+    }
+  });
+}
+function zoom(factor, x = 0, y = 0) {
+  const next = Math.max(
+    fitScale * 0.4,
+    Math.min(Math.max(500, scale / fitScale) * fitScale, scale * factor),
+  );
+  origin[0] += x * (1 / scale - 1 / next);
+  origin[1] += y * (1 / scale - 1 / next);
+  scale = next;
+  draw();
+}
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    zoom(
+      e.deltaY < 0 ? 1.18 : 1 / 1.18,
+      e.clientX - r.left - r.width / 2,
+      e.clientY - r.top - r.height / 2,
+    );
+  },
+  { passive: false },
+);
+canvas.onpointerdown = (e) => {
+  if (e.button || drag) return;
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    origin: origin.slice(),
+    index: e.target.closest('[data-index]')?.dataset.index,
+  };
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove = (e) => {
+  if (e.pointerId !== drag?.id) return;
+  const x = e.clientX - drag.x,
+    y = e.clientY - drag.y;
+  if (Math.hypot(x, y) > 4) drag.moved = true;
+  if (drag.moved) {
+    origin = [drag.origin[0] - x / scale, drag.origin[1] - y / scale];
+    draw();
+  }
+};
+canvas.onpointerup = (e) => {
+  if (e.pointerId !== drag?.id) return;
+  if (!drag.moved && drag.index !== undefined) {
+    if (!filtered.includes(+drag.index)) {
+      $('kind').value = 'all';
+      $('query').value = '';
+    }
+    choose(+drag.index);
+  }
+  drag = null;
+};
+canvas.onlostpointercapture = () => (drag = null);
+$('minus').onclick = () => zoom(1 / 1.3);
+$('plus').onclick = () => zoom(1.3);
+$('zoom').onclick = resetZoom;
+$('fitAll').onclick = () => choose(-1);
+for (const el of document.querySelectorAll('[data-view]'))
+  el.onclick = () => {
+    mode = el.dataset.view;
+    renderBoard({ keepViewport: true });
+    describe();
+  };
+
+// Checklist state belongs to each separate comparison, never to a global pad ID.
+function toggle(i, advance = false) {
+  const c = view.changes[i];
+  c.reviewed = !c.reviewed;
+  const next = filtered
+    .slice(filtered.indexOf(i) + 1)
+    .concat(filtered.slice(0, filtered.indexOf(i)))
+    .find((j) => !view.changes[j].reviewed);
+  if (advance && c.reviewed && next !== undefined) choose(next);
+  else if ($('kind').value === 'pending' && selected === i && c.reviewed) choose(-1);
+  else showRows();
+}
+function describe() {
+  const c = view.changes[selected],
+    panel = $('detail');
+  panel.hidden = !c;
+  $('foot').hidden = !!c;
+  $('explain').hidden = !c;
+  if (!c) return;
+  const [a, b] = sides(c, view);
+  const absent = (mode === 'old' && !a) || (mode === 'new' && !b);
+  $('explain').textContent = c.label + ' · ' + (absent ? '此版本无开口' : metric(c));
+  const head = node('div', undefined, 'heading');
+  const close = button('', () => choose(-1), 'quiet');
+  close.ariaLabel = '关闭详情';
+  close.append(icon('close'));
+  head.append(
+    node('h3', c.label),
+    node('span', c.title, 'chip'),
+    node('div', undefined, 'spacer'),
+    close,
+  );
+  panel.replaceChildren(head);
+  if (c.manual) panel.append(node('p', c.manual + '，请人工核实归属。', 'note'));
+  const table = node('table');
+  const row = (label, v, w, tag = 'td') => {
+    const tr = node('tr');
+    tr.append(node('th', label), node(tag, v), node(tag, w));
+    table.append(tr);
+  };
+  const stat = (name, convert) => row(name, ...[a, b].map((o) => (o ? convert(o) : '—')));
+  row('开口数据', first, second, 'th');
+  row('数量', c.before_ids.length, c.after_ids.length);
+  stat('宽 × 高 mm', (o) => pair(size(o.bounds)));
+  stat('中心 mm', (o) => position(o.center));
+  stat('面积 mm²', (o) => fmt(o.area));
+  if (mode === 'diff') row('独有 mm²', fmt(c.before_only.area), fmt(c.after_only.area));
+  const actions = node('div', undefined, 'actions');
+  actions.append(
+    button('下一项', () => step(1)),
+    button(c.reviewed ? '撤销复核' : '标为已复核', () => toggle(selected, true), 'primary'),
+  );
+  panel.append(table);
+  if (related.has(selected)) {
+    const other = key === 'design' ? 'history' : 'design';
+    for (const j of related.get(selected)) {
+      const otherChange = result[other].changes[j];
+      const area = otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
+      const link = button(
+        linksLabel + ' · ' + otherChange.title + area + '　查看 ↗',
+        () => {
+          switchTo(other);
+          choose(j);
+        },
+        'related',
+      );
+      link.title = '两项涉及相同旧版开口，点此切换对照组';
+      panel.append(link);
+    }
+  }
+  const note = node('input', undefined, 'noteField');
+  note.placeholder = '添加复核备注（随报告导出）';
+  note.maxLength = 400;
+  note.setAttribute('aria-label', '复核备注');
+  note.value = c.note;
+  note.oninput = () => {
+    c.note = note.value;
+  };
+  panel.append(note, actions);
+  panel.scrollTop = 0;
+}
+function showRows() {
+  const query = $('query').value.trim().toUpperCase(),
+    kind = $('kind').value;
+  const reviewed = view.changes.filter((c) => c.reviewed).length,
+    total = view.changes.length;
+  $('progress').textContent = total ? '已复核 ' + reviewed + ' / ' + total : '无需逐项复核';
+  $('fill').style.width = (total ? (reviewed / total) * 100 : 100) + '%';
+  const rows = $('rows');
+  const list = document.createDocumentFragment();
+  filtered = [];
+  view.changes.forEach((c, i) => {
+    if (!c.label.toUpperCase().includes(query)) return;
+    if (
+      !(
+        kind === 'all' ||
+        (kind === 'linked' && related.has(i)) ||
+        c.kind === kind ||
+        (kind === 'manual' && c.manual) ||
+        (kind === 'pending' && !c.reviewed)
+      )
+    )
+      return;
+    filtered.push(i);
+    const row = node('div', undefined, 'row' + (i === selected ? ' active' : ''));
+    const done = button('', () => toggle(i), 'mark');
+    const circle = node('span');
+    circle.append(icon('check'));
+    done.append(circle);
+    done.setAttribute('aria-label', c.label + (c.reviewed ? ' 撤销复核' : ' 标为已复核'));
+    done.title = c.reviewed ? '撤销复核' : '标为已复核';
+    press(done, c.reviewed);
+    const target = button('', () => choose(i), 'target');
+    press(target, i === selected);
+    const text = metric(c);
+    target.append(
+      node('b', c.label),
+      node('span', c.title, c.kind),
+      node('small', (c.manual ? '待核 · ' : '') + text, c.manual ? 'warn' : ''),
+    );
+    if (related.has(i)) target.querySelector('b').append(node('em', linksLabel));
+    target.title = c.label + ' · ' + text;
+    row.append(done, target, icon('arrow'));
+    list.append(row);
+  });
+  if (!filtered.length) {
+    const empty = node('div', undefined, 'empty');
+    empty.append(
+      node('b', total ? '没有符合条件的差异' : '未发现开口变化'),
+      total ? '试试其他位号或筛选条件' : view.unchanged + ' 个开口在对齐后完全重合',
+    );
+    if (!total && key === 'design' && result.production?.changes.length) {
+      empty.append(
+        button(
+          '制作稿对新版仍有 ' + result.production.changes.length + ' 项差异　↗',
+          () => switchTo('production'),
+          'check-production',
+        ),
+      );
+    }
+    list.append(empty);
+  }
+  rows.replaceChildren(list);
+  $('foot').textContent =
+    total && total === reviewed
+      ? '本组已逐项复核，可导出清单'
+      : total
+        ? '选择一项查看局部叠图与尺寸'
+        : '已完成几何比较';
+  describe();
+}
+function choose(i) {
+  selected = i;
+  if (i >= 0 && mode !== 'diff') mode = 'both';
+  showRows();
+  renderBoard();
+  const row = $('rows').querySelector('.active');
+  if (row) {
+    const top = row.getBoundingClientRect().top - $('rows').getBoundingClientRect().top;
+    if (top < 0 || top + row.offsetHeight > $('rows').clientHeight) $('rows').scrollTop += top;
+  }
+}
+function step(delta) {
+  if (!filtered.length) return;
+  const current = selected < 0 ? (delta > 0 ? -1 : 0) : filtered.indexOf(selected);
+  choose(filtered[(current + delta + filtered.length) % filtered.length]);
+}
+$('query').oninput = $('kind').onchange = () => choose(-1);
+$('design').onclick = () => switchTo('design');
+$('history').onclick = () => switchTo('history');
+$('production').onclick = () => switchTo('production');
+$('how').onclick = () => $('guide').showModal();
+for (const el of document.querySelectorAll('.dismiss')) el.onclick = () => el.closest('dialog').close();
+function menu(show) {
+  $('formats').hidden = !show;
+  $('save').setAttribute('aria-expanded', String(show));
+}
+$('save').onclick = () => menu($('formats').hidden);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.dropdown')) menu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape' && !$('formats').hidden) return menu(false);
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'Escape') choose(-1);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    step(e.key === 'ArrowDown' ? 1 : -1);
+  }
+});
+
+function csv() {
+  const grid = [
+    [
+      '分组',
+      '旧版',
+      '对比版',
+      '焊盘',
+      '差异',
+      '原开口数',
+      '现开口数',
+      '旧面积 mm²',
+      '新面积 mm²',
+      '面积变化 %',
+      'ΔX mm',
+      'ΔY mm',
+      '人工核实原因',
+      '已复核',
+      '复核备注',
+      '对照组关联项',
+      '仅起始层 mm²',
+      '仅对比层 mm²',
+    ],
+  ];
+  for (const [label, v] of [
+    ['本次改版', result.design],
+    ['历史制作', result.history],
+    ['制作稿 → 新版', result.production],
+  ])
+    if (v) {
+      if (!v.changes.length)
+        grid.push([label, ...v.files, '', '未发现开口变化', ...Array(11).fill(''), 0, 0]);
+      const id = v === result.design ? 'design' : 'history',
+        other = id === 'design' ? 'history' : 'design';
+      const pairs = new Map();
+      for (const x of v === result.production ? [] : result.links) {
+        if (!pairs.has(x[id])) pairs.set(x[id], []);
+        pairs.get(x[id]).push(result[other].changes[x[other]].label);
+      }
+      for (const [i, c] of v.changes.entries()) {
+        const refs = pairs.get(i) || [];
+        const [a, b] = sides(c, v);
+        grid.push([
+          label,
+          ...v.files,
+          c.label,
+          c.title,
+          c.before_ids.length,
+          c.after_ids.length,
+          a?.area,
+          b?.area,
+          c.area_percent,
+          ...(c.delta || [null, null]),
+          c.manual,
+          c.reviewed ? '是' : '否',
+          c.note,
+          refs.join('、'),
+          c.before_only.area,
+          c.after_only.area,
+        ]);
+      }
+    }
+  function quote(value) {
+    let s = String(value ?? '');
+    if (typeof value === 'string' && /^\s*[=+\-@\t\r\n]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return '\uFEFF' + grid.map((row) => row.map(quote).join(',')).join('\r\n') + '\r\n';
+}
+function download(format) {
+  menu(false);
+  let body;
+  if (format === 'html') {
+    const page = template.cloneNode(true);
+    page.dataset.app = 'false';
+    page.querySelector('#data').textContent = JSON.stringify(result).replace(/</g, '\\u003c');
+    body = '<!doctype html>\n' + page.outerHTML;
+  } else body = format === 'csv' ? csv() : JSON.stringify(result, null, 2);
+  const mime = { html: 'text/html', csv: 'text/csv', json: 'application/json' };
+  const a = node('a');
+  a.href = URL.createObjectURL(new Blob([body], { type: mime[format] + ';charset=utf-8' }));
+  a.download = 'stencil-review.' + format;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+for (const el of document.querySelectorAll('[data-format]'))
+  el.onclick = () => download(el.dataset.format);
+
+let toastTimer;
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 4200);
+}
+function importError(text = '') {
+  $('error').hidden = !text;
+  $('error').textContent = text;
+}
+const uploads = { old: [], new: [], history: [] };
+function slot(id, label) {
+  const wrap = node('div', undefined, 'slot');
+  const info = node('div'),
+    names = node('small');
+  info.append(node('b', label), names);
+  const clear = button('清空', () => set([]), 'quiet');
+  wrap.append(info, clear);
+  function set(files) {
+    if ($('run').disabled) return;
+    $('origin').checked = false;
+    uploads[id] = files;
+    names.textContent = files.length ? files.map((f) => f.name).join(' · ') : '拖入文件，或从本机选择';
+    names.title = names.textContent;
+    clear.hidden = !files.length;
+    importError();
+  }
+  function picker(folder) {
+    const input = node('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.hidden = true;
+    input.setAttribute('aria-label', label + (folder ? '目录' : '文件'));
+    if (folder) input.setAttribute('webkitdirectory', '');
+    else input.accept = '.gtp,.gko,.json,.zip';
+    input.onchange = () => {
+      let files = Array.from(input.files);
+      input.value = '';
+      if (!files.length) return;
+      if (folder) {
+        files = files.filter((f) =>
+          /^[^/]+\/(?:[^/]+\.eprj3|(?:pcb|sch)\/.+\.(?:epcb2|esch2|ecfg))$/i.test(f.webkitRelativePath),
+        );
+        if (!files.some((f) => /\.eprj3$/i.test(f.name))) {
+          set([]);
+          return importError('请选择直接包含 .eprj3 文件的工程目录。');
+        }
+      }
+      set(files);
+    };
+    const title = folder ? '选工程目录' : '选文件';
+    const action = button(title, () => input.click());
+    action.setAttribute('aria-label', label + ' ' + title);
+    wrap.append(input, action);
+  }
+  picker(false);
+  picker(true);
+  wrap.ondragover = (e) => {
+    e.preventDefault();
+    wrap.classList.add('drag');
+  };
+  wrap.ondragleave = () => wrap.classList.remove('drag');
+  wrap.ondrop = (e) => {
+    e.preventDefault();
+    wrap.classList.remove('drag');
+    set(Array.from(e.dataTransfer.files));
+  };
+  $('slots').append(wrap);
+  set([]);
+}
+function encode(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      resolve({ name: file.webkitRelativePath || file.name, content: reader.result.split(',')[1] });
+    reader.onerror = () => reject(new Error('无法读取所选文件，请检查文件权限。'));
+    reader.readAsDataURL(file);
+  });
+}
+async function request(body, sampleName) {
+  const response = await fetch('/compare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const next = await response.json();
+  if (!response.ok)
+    throw new Error(
+      next.error?.replace('可指定 --same-origin', '可勾选上方的同原点确认框') || '复核失败',
+    );
+  result = next;
+  currentSample = sampleName;
+  $('sample').value = sampleName;
+  switchTo('design');
+}
+function busy(on) {
+  for (const el of document.querySelectorAll('#sources button,#sources input,#sample,#open'))
+    el.disabled = on;
+  $('run').textContent = on ? '复核中…' : '开始复核';
+}
+function initLocal() {
+  $('status').textContent = '本机运行';
+  slot('old', '旧版设计');
+  slot('new', '新版设计');
+  slot('history', '旧版制作稿（选填）');
+  $('open').onclick = () => $('upload').showModal();
+  $('upload').oncancel = (e) => {
+    if ($('run').disabled) e.preventDefault();
+  };
+  $('sources').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!uploads.old.length || !uploads.new.length) return importError('请分别选择旧版和新版。');
+    const files = Object.values(uploads).flat();
+    if (
+      files.some((f) => f.size > 16 * 1024 ** 2) ||
+      files.reduce((n, f) => n + f.size, 0) > 45 * 1024 ** 2
+    )
+      return importError('单个文件上限 16 MiB，总计上限 45 MiB。');
+    importError();
+    busy(true);
+    const started = Date.now();
+    const fromEDA = files.some((f) => /\.eprj3$/i.test(f.name));
+    function progress() {
+      const elapsed = Math.floor((Date.now() - started) / 1000);
+      $('waiting').textContent =
+        (fromEDA ? '正在通过嘉立创 EDA 读取工程副本并比较开口' : '正在读取文件并比较开口') +
+        ' · ' +
+        elapsed +
+        ' 秒';
+    }
+    progress();
+    $('waiting').hidden = false;
+    const timer = setInterval(progress, 1000);
+    try {
+      const body = { same_origin: $('origin').checked };
+      for (const [id, items] of Object.entries(uploads)) body[id] = await Promise.all(items.map(encode));
+      await request(body, 'custom');
+      $('upload').close();
+      toast('复核完成 · 本次改版 ' + result.design.changes.length + ' 项差异');
+    } catch (error) {
+      importError('本次未生成报告，背景保留上次结果。' + error.message);
+    } finally {
+      clearInterval(timer);
+      $('waiting').hidden = true;
+      busy(false);
+    }
+  };
+  $('sample').onchange = async (e) => {
+    const name = e.target.value;
+    busy(true);
+    try {
+      await request({ sample: name }, name);
+    } catch (error) {
+      $('sample').value = currentSample;
+      toast('切换失败。' + error.message);
+    } finally {
+      busy(false);
+    }
+  };
+}
+if (local) initLocal();
+result = JSON.parse($('data').textContent);
+switchTo('design');
+new ResizeObserver(resetZoom).observe(canvas);
+</script>
+</body>
+</html>
