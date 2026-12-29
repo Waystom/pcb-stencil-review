@@ -85,7 +85,16 @@ stencil-review old.zip new.zip --out out/zip
 stencil-review old.GTP new.GTP --same-origin --out out/paste
 ~~~
 
-命令行生成 `review.html` 和 `review.json`。已有同名报告时停止写入。退出码 0 表示复核完成，指定 `--fail-on-change` 后本次设计有差异返回 1，输入或导出失败返回 2。历史调整单独统计。
+命令行输出 `review.html`、`review.csv`（UTF-8 BOM）和 `review.json`（schema 3）。同名文件不会被覆盖。写入失败时清理本次已创建的报告。CSV 每行对应一个分组中的一项差异，不要把不同分组的面积相加。
+
+**在自动检查中区分设计变化和制作稿差异**
+
+~~~sh
+# A → S 设计无变化，旧模拟稿与 S 仍有两处差异。输出三份报告后返回 1
+stencil-review stencil_review/fixtures/coupon-A.json stencil_review/fixtures/coupon-S.json --history stencil_review/fixtures/simulated-factory.json --fail-on-production --out out/silk
+~~~
+
+正常完成返回 0。`--fail-on-change` 检查本次设计，`--fail-on-production` 直接检查旧制作稿与新版，后者需要 `--history`。指定的任一组存在差异时返回 1，报告仍保留。若将上例选项换为 `--fail-on-change` 并指定新输出目录，则返回 0。参数、输入、基准或导出失败返回 2。历史制作单独列出，详见[结果字段与验收表](docs/validation.md)。
 
 ### 四个可复现实例
 

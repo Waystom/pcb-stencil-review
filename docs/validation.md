@@ -14,7 +14,7 @@
 | 离线复核、备注与清单交付 | 00:59–01:07 | [工作台与静态报告检验](../tests/test_ui.py) · [CLI 验收](../tests/test_cli.py) |
 | 仅改丝印时设计零差异 | 01:07–01:18 | [丝印对照](https://waystom.github.io/pcb-stencil-review/silk.html) · [光圈重编号独立用例](../tests/test_examples.py) |
 | 复杂开口与等面积改形 | 01:18–01:31 | [合成异形样例](https://waystom.github.io/pcb-stencil-review/geometry.html) · [解析验证](../tests/test_complex.py) |
-| 基准冲突时停止 | 01:31–01:37 | §stencil-review examples/base.json examples/conflict.json --same-origin --out out/blocked§，预期退出码 2 |
+| 基准冲突时停止 | 01:31–01:37 | `stencil-review examples/base.json examples/conflict.json --same-origin --out out/blocked`，预期退出码 2 |
 
 ## 一块独立样板，三个工程
 
@@ -94,6 +94,6 @@ Stencil-Coupon-B.eprj3  板框与 24 个开口一致，22 个焊盘一致
 3. 对齐只求平移。两侧清单中的定位点要同名、至少两个位置不同，且偏移相同。有两份板框时还须验证平移后的完整轮廓。发生冲突时手动同原点选项不能绕过校验。
 4. 先消除几何相同的开口。以唯一焊盘中心或完整包含该开口的显式矩形焊盘归属，有多解则标注待核。使用稳定的位号与焊盘号识别移动。无可靠编号只尝试无歧义的同中心配对，不用最近距离推断移动。独立测试焊盘须使用 `位号.焊盘号` 命名。
 5. 同焊盘的分窗、合窗及多窗调整使用整组开口面积。组内几何相同的成员同时保留在“不变”计数中。位移取开口或整组外接矩形中心之差。面积变化以旧版为分母，新增开口的百分比为 `null`。
-6. JSON 的 `schema` 为 2，位置和尺寸单位为 mm，面积为 mm²。`before_ids` 与 `after_ids` 是所有成员的零基索引，单成员保留 `before` 和 `after`。显示用 SVG 路径对 Y 取反，数值仍按工程方向。`links` 按共同旧版开口索引连接两组变化，不能证明历史工艺意图。`reviewed` 和 `note` 记录用户勾选和备注。
-7. §design§、§history§、§production§ 分别表示本次改版、历史制作、制作稿直接对新版。未提供制作稿时，后两项为 §null§。三组使用同一旧版坐标系。第三组的 §input_offsets§ 依次给出制作稿和新版到旧版的平移量，§offset§ 是新版到制作稿的相对平移量。已有共同基准必须相容。
-8. 每条差异的 §before_only§、§after_only§ 给出起始侧和对比侧独有区域的 §area§ 与 SVG §path§。将开口与对面整层求差，避免把跨焊盘的重叠部分算入独有面积。分组总量为 §before_only_area§ 和 §after_only_area§。净面积不变时两侧差集仍可能均非空。几何差异不能代替印刷工艺判定。
+6. JSON 的 `schema` 为 3，位置和尺寸单位为 mm，面积为 mm²。`before_ids` 与 `after_ids` 是所有成员的零基索引，单成员保留 `before` 和 `after`。显示用 SVG 路径对 Y 取反，数值仍按工程方向。`links` 按共同旧版开口索引连接两组变化，不能证明历史工艺意图。`reviewed` 和 `note` 记录用户勾选和备注。
+7. `design`、`history`、`production` 分别表示本次改版、历史制作、制作稿直接对新版。未提供制作稿时，后两项为 `null`。三组使用同一旧版坐标系。第三组的 `input_offsets` 依次给出制作稿和新版到旧版的平移量，`offset` 是新版到制作稿的相对平移量。已有共同基准必须相容。
+8. 每条差异的 `before_only`、`after_only` 给出起始侧和对比侧独有区域的 `area` 与 SVG `path`。将开口与对面整层求差，避免把跨焊盘的重叠部分算入独有面积。分组总量为 `before_only_area` 和 `after_only_area`。净面积不变时两侧差集仍可能均非空。几何差异不能代替印刷工艺判定。
