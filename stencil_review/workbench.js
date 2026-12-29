@@ -145,12 +145,11 @@ function switchTo(next) {
   ]);
   showRows();
   $('rows').scrollTop = 0;
-  makePaths();
-  resetZoom();
+  renderBoard();
 }
 
-// Render the original geometries once. Zoom and pan update the transform only.
-function makePaths() {
+// Replacing the SVG groups also drops their transform. Always restore a viewport.
+function renderBoard({ keepViewport = false } = {}) {
   for (const el of document.querySelectorAll('[data-view]')) press(el, el.dataset.view === mode);
   for (const el of document.querySelectorAll('[data-side]'))
     el.hidden = !['both', 'diff'].includes(mode) && el.dataset.side !== mode;
@@ -208,6 +207,8 @@ function makePaths() {
         layers.append(path);
       }
     });
+  if (keepViewport) draw();
+  else resetZoom();
 }
 function frame(box, localView) {
   const [w, h] = size(box);
@@ -374,7 +375,7 @@ $('fitAll').onclick = () => choose(-1);
 for (const el of document.querySelectorAll('[data-view]'))
   el.onclick = () => {
     mode = el.dataset.view;
-    makePaths();
+    renderBoard({ keepViewport: true });
     describe();
   };
 
@@ -533,8 +534,7 @@ function choose(i) {
   selected = i;
   if (i >= 0 && mode !== 'diff') mode = 'both';
   showRows();
-  makePaths();
-  resetZoom();
+  renderBoard();
   const row = $('rows').querySelector('.active');
   if (row) {
     const top = row.getBoundingClientRect().top - $('rows').getBoundingClientRect().top;
