@@ -1,0 +1,432 @@
+#inspect {
+  background: #eaf8f3;
+  border-color: #b4dccf;
+  color: #066754;
+}
+#inspect:hover {
+  background: #d6f5e9;
+}
+#inspect svg {
+  margin-right: 6px;
+}
+body:has(#inspector[open]) {
+  overflow: hidden;
+}
+
+#inspector {
+  --edge: #2c4046;
+  --pale: #a5b8bc;
+  --accent: #74edc9;
+  width: min(1410px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  background: #101c20;
+  color: #eef7f7;
+  box-shadow: 0 25px 100px #0007;
+  border: 1px solid #34484d;
+  color-scheme: dark;
+  overscroll-behavior: contain;
+}
+#inspector::backdrop {
+  background: #061015d9;
+}
+#inspector button,
+#inspector select {
+  color: #def0ee;
+  background: #17272d;
+  border: 1px solid #345057;
+  font-size: 13px;
+  gap: 6px;
+}
+#inspector button:hover,
+#inspector select:hover {
+  background: #254047;
+}
+#inspector button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.layer-head,
+.layer-head strong,
+.lab-toolbar,
+.lab-controls,
+.spot-nav,
+#liftControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.layer-head {
+  gap: 18px;
+  padding: 13px 22px;
+  background: #0f1a1e;
+  border-bottom: 1px solid var(--edge);
+}
+.layer-head strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.layer-head strong svg {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+#layerFiles,
+#labSize {
+  font: 13px var(--mono);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pale);
+}
+#layerSet {
+  max-width: 58%;
+  text-overflow: ellipsis;
+}
+#inspector .dismiss,
+#inspector .spot-nav button {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+#inspector .dismiss {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+}
+#inspector .dismiss:hover {
+  background: #253a40;
+}
+.layer-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(318px, 29%, 392px);
+  min-height: clamp(526px, 76dvh, 850px);
+}
+.lab {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background:
+    radial-gradient(ellipse at 65% 27%, #31505b61, transparent 67%),
+    linear-gradient(#8ecbd607 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(90deg, #8ecbd607 1px, transparent 1px) center / 32px 32px,
+    #091317;
+}
+.lab-toolbar {
+  padding: 17px 22px 3px;
+  justify-content: space-between;
+}
+.lab-toolbar > div {
+  display: inline-flex;
+  padding: 3px;
+  background: #081316;
+  border: 1px solid #2b444a;
+  border-radius: 10px;
+}
+#inspector .lab-toolbar button {
+  border: 0;
+  color: var(--pale);
+  background: transparent;
+  height: 32px;
+}
+#inspector .lab-toolbar button:hover {
+  color: white;
+}
+#inspector .lab-toolbar button[aria-pressed='true'] {
+  background: #29454b;
+  color: #e6fffa;
+}
+#inspector #layerReset {
+  padding: 0 6px;
+}
+#layerReset svg {
+  margin: 0;
+}
+#scene {
+  min-height: 310px;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+#plates {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#plates:active {
+  cursor: grabbing;
+}
+.lab-controls {
+  padding: 10px 23px 17px;
+  font-size: 12px;
+  color: var(--pale);
+  gap: 26px;
+}
+#labSize {
+  margin-left: auto;
+  font-size: 12px;
+}
+#liftControl {
+  white-space: nowrap;
+}
+#lift {
+  margin: 0;
+  width: clamp(68px, 11vw, 166px);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+#wipe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+#divider {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  width: 2px;
+  background: #f5fffc;
+  box-shadow: 0 0 6px #0008;
+  pointer-events: none;
+}
+#divider i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-48%, -50%);
+  border-radius: 25px;
+  background: white;
+  font: bold 17px/30px var(--mono);
+  white-space: nowrap;
+  padding: 0 6px;
+  color: #122029;
+  box-shadow: 0 2px 12px #0004;
+}
+#scene:has(#wipe:focus-visible) #divider i {
+  outline: 3px solid #22be94;
+}
+.inspection {
+  border-left: 1px solid var(--edge);
+  padding: clamp(20px, 2.1vw, 34px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#ordinal,
+#layerNotice,
+#layerFootnote {
+  color: var(--pale);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#ordinal {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+#prevSpot svg {
+  transform: rotate(180deg);
+}
+#inspector #spot {
+  width: 100%;
+  margin: 13px 0 0;
+  font: 600 15px var(--mono);
+  height: 42px;
+  text-overflow: ellipsis;
+}
+#layerHeading {
+  font-size: clamp(24px, 2.3vw, 34px);
+  letter-spacing: -0.03em;
+  margin: 22px 0 15px;
+  line-height: 1.3;
+}
+#cutouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#cutouts > div {
+  background: #0b151a;
+  border: 1px solid #27383d;
+  border-radius: 9px;
+  text-align: center;
+  padding: 10px 4px;
+}
+#cutouts b {
+  font-size: 12px;
+  font-weight: 500;
+}
+#cutouts svg {
+  display: block;
+  margin: 9px auto 12px;
+  width: 82%;
+  height: clamp(50px, 10dvh, 116px);
+}
+#cutouts span {
+  display: block;
+  color: #cad9dc;
+  font: 12px/1.4 var(--mono);
+}
+#layerMetric {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 19px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+#layerNotice {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+#inspector #locate {
+  margin-top: auto;
+  width: 100%;
+  background: #79e8c8;
+  border: none;
+  color: #092d26;
+  height: 43px;
+  font-size: 14px;
+}
+#inspector #locate:hover {
+  background: #a4ffe0;
+}
+#layerFootnote {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+@media (max-width: 880px) {
+  #inspect span,
+  #layerFiles {
+    display: none;
+  }
+  .lab-toolbar {
+    padding: 12px 14px 0;
+  }
+  .lab-controls {
+    padding: 8px 14px 12px;
+    gap: 13px;
+  }
+}
+@media (max-width: 760px) {
+  #inspector {
+    border-radius: 0;
+    width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+  }
+  .layer-head {
+    padding: 9px 14px;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .layer-head strong {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #layerSet {
+    max-width: calc(100% - 152px);
+  }
+  .layer-body {
+    grid-template-columns: 100%;
+    min-height: auto;
+  }
+  .lab {
+    height: clamp(345px, 51dvh, 540px);
+  }
+  #scene {
+    min-height: 0;
+  }
+  .inspection {
+    padding: 16px;
+    border: none;
+    border-top: 1px solid var(--edge);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+  #inspector #spot {
+    grid-row: 1;
+    grid-column: 1;
+    margin: 0;
+    min-width: 0;
+    font-size: 13px;
+    height: 36px;
+  }
+  .spot-nav {
+    grid-column: 2;
+    gap: 6px;
+  }
+  #ordinal {
+    font-size: 11px;
+  }
+  #layerReading,
+  #locate,
+  #layerFootnote {
+    grid-column: 1/-1;
+  }
+  #layerHeading {
+    margin: 4px 0 12px;
+    font-size: 22px;
+  }
+  #layerNotice,
+  #layerFootnote {
+    margin: 3px 0;
+  }
+  #layerMetric {
+    margin: 12px 0 0;
+  }
+  #cutouts svg {
+    height: 54px;
+  }
+}
+@media (max-width: 510px) {
+  #inspect svg,
+  #labSize {
+    display: none;
+  }
+  .lab-controls {
+    justify-content: space-between;
+  }
+  .layer-head {
+    padding: 9px;
+  }
+  header {
+    gap: 4px;
+    padding: 0 7px;
+  }
+}
+@media (max-width: 415px) {
+  header #open svg {
+    display: none;
+  }
+  header #how {
+    padding: 0;
+  }
+  header .brand {
+    min-width: 0;
+  }
+  header h1 {
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  header .brand h1 {
+    max-width: 86px;
+  }
+  header .brand h1 span {
+    display: none;
+  }
+  header button {
+    padding: 0 5px;
+  }
+}

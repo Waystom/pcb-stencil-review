@@ -163,8 +163,9 @@ def render(design, history=None, production=None, *, interactive=False):
         return Path(__file__).with_name(name).read_text(encoding="utf-8")
 
     page = source("report.html").replace("__LOCAL_MODE__", "true" if interactive else "false")
-    page = page.replace("__STYLES__", source("workbench.css"))
-    page = page.replace("__SCRIPT__", source("workbench.js"))
+    page = page.replace("__STYLES__", source("workbench.css") + "\n" + source("layers.css"))
+    scripts = ("geometry.js", "workbench.js", "layers.js")
+    page = page.replace("__SCRIPT__", "\n".join(source(name) for name in scripts))
     return payload, page.replace("__REPORT_JSON__", payload.replace("<", r"\u003c"))
 
 

@@ -29,11 +29,10 @@ function button(label, action, name) {
 }
 const press = (el, value) => el.setAttribute('aria-pressed', !!value);
 const fmt = (n) => String(+n.toFixed(4));
+const areaText = (n) => (n > 0 && n < 0.0001 ? '<0.0001' : fmt(n));
 const sign = (n) => (n > 0 ? '+' : '') + fmt(n);
-const size = (bounds) => [bounds[2] - bounds[0], bounds[3] - bounds[1]];
 const pair = (xy) => xy.map(fmt).join(' × ');
 const position = (xy) => xy.map(fmt).join(', ');
-const sides = (c, v) => [c.old_group || v.before[c.before], c.new_group || v.after[c.after]];
 const boards = (s) =>
   s
     .replace(/^simulated-factory\.json$/, '模拟制作稿 · A')
@@ -53,15 +52,6 @@ let related, linksLabel;
 let layers, labels, extents, origin, scale, fitScale, drag;
 const canvas = $('board');
 
-function boundsOf(items) {
-  const box = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const o of items)
-    if (o) {
-      const b = o.bounds;
-      for (let i = 0; i < 4; i++) box[i] = (i < 2 ? Math.min : Math.max)(box[i], b[i]);
-    }
-  return box;
-}
 function metric(c) {
   const [a, b] = sides(c, view);
   if (!a || !b) return '中心 (' + position((a || b).center) + ') mm';
@@ -159,9 +149,8 @@ function renderBoard({ keepViewport = false } = {}) {
   $('first').textContent = (diff ? '仅' : '') + first;
   $('second').textContent = (diff ? '仅' : '') + second;
   const focus = view.changes[selected];
-  const amount = (value) => (value > 0 && value < 0.0001 ? '<0.0001' : fmt(value));
-  const oldArea = amount(focus ? focus.before_only.area : view.before_only_area);
-  const newArea = amount(focus ? focus.after_only.area : view.after_only_area);
+  const oldArea = areaText(focus ? focus.before_only.area : view.before_only_area);
+  const newArea = areaText(focus ? focus.after_only.area : view.after_only_area);
   $('areaBar').replaceChildren(
     node('span', focus ? '当前项' : '全板'),
     node('b', '仅' + first + ' ' + oldArea),
@@ -203,7 +192,7 @@ function renderBoard({ keepViewport = false } = {}) {
           class: side + (selected >= 0 && i !== selected ? ' faint' : ''),
         });
         path.dataset.index = i;
-        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + amount(region.area) + ' mm²'));
+        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + areaText(region.area) + ' mm²'));
         layers.append(path);
       }
     });
@@ -755,7 +744,7 @@ async function request(body, sampleName) {
   switchTo('design');
 }
 function busy(on) {
-  for (const el of document.querySelectorAll('#sources button,#sources input,#sample,#open'))
+  for (const el of document.querySelectorAll('#sources button,#sources input,#sample,#open,#inspect'))
     el.disabled = on;
   $('run').textContent = on ? '复核中…' : '开始复核';
 }

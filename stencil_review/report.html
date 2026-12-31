@@ -30,6 +30,7 @@
  <h1>钢网开口复核助手<span>STENCIL REVIEW</span></h1></div>
  <div class="spacer"></div>
  <span class="status" id="status">离线报告</span>
+ <button id="inspect" aria-label="分层复核" aria-haspopup="dialog" title="分层复核"><svg><use href="#layers"/></svg>分层<span>复核</span></button>
  <button id="how" class="quiet" aria-label="使用说明"><svg><use href="#help"/></svg><span>使用说明</span></button>
  <div class="dropdown">
   <button id="save" aria-expanded="false"><svg><use href="#download"/></svg>导出<span>报告</span><svg class="down"><use href="#chevron"/></svg></button>
@@ -101,11 +102,53 @@
  </div>
  <footer><span id="disclaimer">结果供工艺复核使用，钢网能否复用请由工艺人员确认。</span><span>滚轮缩放　拖动平移　↑ ↓ 切换　Esc 全板</span></footer>
 </main>
+<dialog id="inspector" aria-labelledby="layerTitle">
+ <div class="layer-head">
+  <strong id="layerTitle"><svg><use href="#layers"/></svg>分层复核</strong>
+  <select id="layerSet" aria-label="比较组"></select>
+  <span id="layerFiles"></span>
+  <button class="dismiss" aria-label="关闭分层复核" title="返回工作台 (Esc)"><svg><use href="#close"/></svg></button>
+ </div>
+ <div class="layer-body">
+  <div class="lab">
+   <div class="lab-toolbar">
+    <div><button id="exploded" aria-pressed="true">分层</button><button id="curtain" aria-pressed="false">拉帘对照</button></div>
+    <button id="layerReset">复位视角</button>
+   </div>
+   <div id="scene">
+    <canvas id="plates" role="img" aria-label="锡膏开口分层图"></canvas>
+    <div id="divider" hidden><i>‹　›</i></div>
+    <input id="wipe" type="range" aria-label="左右对比分界线" min="0" max="100" value="50" hidden>
+   </div>
+   <div class="lab-controls">
+    <span id="labHint">拖动旋转</span>
+    <label id="liftControl">间距<input id="lift" type="range" aria-label="分层间距" min="0" max="100" value="53"></label>
+    <span id="labSize"></span>
+   </div>
+  </div>
+  <div class="inspection">
+   <div class="spot-nav">
+    <span id="ordinal"></span>
+    <button id="prevSpot" aria-label="上一项差异"><svg><use href="#arrow"/></svg></button>
+    <button id="nextSpot" aria-label="下一项差异"><svg><use href="#arrow"/></svg></button>
+   </div>
+   <select id="spot" aria-label="选择开口差异"></select>
+   <div id="layerReading" aria-live="polite">
+    <h2 id="layerHeading"></h2>
+    <div id="cutouts"></div>
+    <div id="layerMetric"></div>
+    <div id="layerNotice"></div>
+   </div>
+   <button id="locate">在差集中定位 ↗</button>
+   <p id="layerFootnote"></p>
+  </div>
+ </div>
+</dialog>
 <dialog id="guide">
  <div class="heading"><h2>如何复核钢网开口</h2><span class="spacer"></span><button class="quiet dismiss" aria-label="关闭说明"><svg><use href="#close"/></svg></button></div>
  <p class="local">导入同一单板已保存的两个版本。可附上旧钢网制作稿，单独核对工厂对旧设计做过的调整。内置示例使用自建测试板和模拟制作稿。</p>
  <h3>01　核对方向和基准</h3><p>仅比较顶层锡膏。先确认两版同向、没有镜像或拼板。板框及定位点只能校正平移。无基准时须自行核实坐标原点。</p>
- <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。选择“差集”可看每侧独有区域，按对面整层扣除重合部分。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
+ <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。选择“差集”可看每侧独有区域，按对面整层扣除重合部分。点“分层复核”旋转查看两层开口，切换“拉帘对照”可在同一坐标下对比局部。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
  <h3>03　保留复核记录</h3><p>标有“历史调整”的差异也涉及旧版制作稿改动过的开口。点详情中的关联项可来回核对。“制作稿 → 新版”在旧版坐标系内直接比较两者。即使设计无变化，制作稿仍可能与新版不同。导出文件包含所有结果、备注和勾选状态。切换样例、重新导入或刷新会清空当前改动。未提供焊盘或归属不唯一时请人工核实。零差异仅表示本次输入的开口一致。</p>
  <button class="primary dismiss">知道了</button>
 </dialog>
