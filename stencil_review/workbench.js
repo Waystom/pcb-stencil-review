@@ -57,7 +57,8 @@ function metric(c) {
   if (!a || !b) return '中心 (' + position((a || b).center) + ') mm';
   if (c.kind === 'reshaped' && c.area_delta === 0) return '轮廓改变 · 面积相同';
   const parts = [];
-  if (c.delta.some(Boolean)) parts.push('ΔX ' + sign(c.delta[0]) + '  ΔY ' + sign(c.delta[1]) + ' mm');
+  if (c.delta.some(Boolean))
+    parts.push('ΔX ' + sign(c.delta[0]) + '  ΔY ' + sign(c.delta[1]) + ' mm');
   if (c.before_ids.length + c.after_ids.length > 2)
     parts.push(c.before_ids.length + ' → ' + c.after_ids.length + ' 窗');
   if (c.area_percent !== null && (c.area_percent || !parts.length))
@@ -78,7 +79,8 @@ function switchTo(next) {
   linksLabel = key === 'design' ? '历史调整' : '本次改动';
   $('history').hidden = !result.history;
   $('production').hidden = !result.production;
-  $('simulation').hidden = !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
+  $('simulation').hidden =
+    !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
   for (const id of ['design', 'history', 'production']) {
     press($(id), id === key);
     $(id).querySelector('b').textContent = result[id]?.changes.length ?? 0;
@@ -89,15 +91,17 @@ function switchTo(next) {
   document.querySelector('[data-view=old]').textContent = first;
   document.querySelector('[data-view=new]').textContent = second;
   $('total').textContent = view.changes.length;
+  const statistic = (label, value) => {
+    const item = node('span', label);
+    const number = node('b', value);
+    if (label === '待核归属' && value) number.dataset.warn = '';
+    item.append(number);
+    return item;
+  };
   $('numbers').replaceChildren(
-    '开口 ',
-    node('b', view.before.length),
-    ' → ',
-    node('b', view.after.length),
-    '　不变 ',
-    node('b', view.unchanged),
-    '　待核归属 ',
-    node('b', view.changes.filter((c) => c.manual).length),
+    statistic('开口', view.before.length + ' → ' + view.after.length),
+    statistic('未变', view.unchanged),
+    statistic('待核归属', view.changes.filter((c) => c.manual).length),
   );
   $('basis').textContent =
     view.basis +
@@ -119,7 +123,8 @@ function switchTo(next) {
     new Option('未复核', 'pending'),
     new Option('待核归属', 'manual'),
   );
-  if (related.size) $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')', 'linked'));
+  if (related.size)
+    $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')', 'linked'));
   for (const [type, title] of new Map(view.changes.map((c) => [c.kind, c.title]))) {
     $('kind').add(new Option(title, type));
   }
@@ -175,7 +180,8 @@ function renderBoard({ keepViewport = false } = {}) {
       if (selected >= 0 && selected !== i) style += ' faint';
       const el = svg('path', { d: o.path, class: style });
       if (i !== undefined) el.dataset.index = i;
-      const title = i !== undefined ? view.changes[i].label : o.ref ? o.ref + '.' + o.pin : '未变开口';
+      const title =
+        i !== undefined ? view.changes[i].label : o.ref ? o.ref + '.' + o.pin : '未变开口';
       el.append(svg('title', {}, title + '  ' + fmt(o.area) + ' mm²'));
       layers.append(el);
     });
@@ -192,7 +198,9 @@ function renderBoard({ keepViewport = false } = {}) {
           class: side + (selected >= 0 && i !== selected ? ' faint' : ''),
         });
         path.dataset.index = i;
-        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + areaText(region.area) + ' mm²'));
+        path.append(
+          svg('title', {}, c.label + ' · 仅' + label + ' ' + areaText(region.area) + ' mm²'),
+        );
         layers.append(path);
       }
     });
@@ -232,7 +240,11 @@ function draw() {
   const project = (b) => [x + b[0] * scale, y - b[3] * scale, x + b[2] * scale, y - b[1] * scale];
   const used = [...view.before, ...view.after].map((o) => project(o.bounds));
   view.changes.forEach((c, i) => {
-    if (c.manual || (mode === 'old' && !c.before_ids.length) || (mode === 'new' && !c.after_ids.length))
+    if (
+      c.manual ||
+      (mode === 'old' && !c.before_ids.length) ||
+      (mode === 'new' && !c.after_ids.length)
+    )
       return;
     const [l, t, r, b] = project(boundsOf(sides(c, view)));
     const cx = (l + r) / 2,
@@ -425,7 +437,8 @@ function describe() {
     const other = key === 'design' ? 'history' : 'design';
     for (const j of related.get(selected)) {
       const otherChange = result[other].changes[j];
-      const area = otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
+      const area =
+        otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
       const link = button(
         linksLabel + ' · ' + otherChange.title + area + '　查看 ↗',
         () => {
@@ -540,7 +553,8 @@ $('design').onclick = () => switchTo('design');
 $('history').onclick = () => switchTo('history');
 $('production').onclick = () => switchTo('production');
 $('how').onclick = () => $('guide').showModal();
-for (const el of document.querySelectorAll('.dismiss')) el.onclick = () => el.closest('dialog').close();
+for (const el of document.querySelectorAll('.dismiss'))
+  el.onclick = () => el.closest('dialog').close();
 function menu(show) {
   $('formats').hidden = !show;
   $('save').setAttribute('aria-expanded', String(show));
@@ -670,7 +684,9 @@ function slot(id, label) {
     if ($('run').disabled) return;
     $('origin').checked = false;
     uploads[id] = files;
-    names.textContent = files.length ? files.map((f) => f.name).join(' · ') : '拖入文件，或从本机选择';
+    names.textContent = files.length
+      ? files.map((f) => f.name).join(' · ')
+      : '拖入文件，或从本机选择';
     names.title = names.textContent;
     clear.hidden = !files.length;
     importError();
@@ -689,7 +705,9 @@ function slot(id, label) {
       if (!files.length) return;
       if (folder) {
         files = files.filter((f) =>
-          /^[^/]+\/(?:[^/]+\.eprj3|(?:pcb|sch)\/.+\.(?:epcb2|esch2|ecfg))$/i.test(f.webkitRelativePath),
+          /^[^/]+\/(?:[^/]+\.eprj3|(?:pcb|sch)\/.+\.(?:epcb2|esch2|ecfg))$/i.test(
+            f.webkitRelativePath,
+          ),
         );
         if (!files.some((f) => /\.eprj3$/i.test(f.name))) {
           set([]);
@@ -744,7 +762,9 @@ async function request(body, sampleName) {
   switchTo('design');
 }
 function busy(on) {
-  for (const el of document.querySelectorAll('#sources button,#sources input,#sample,#open,#inspect'))
+  for (const el of document.querySelectorAll(
+    '#sources button,#sources input,#sample,#open,#inspect',
+  ))
     el.disabled = on;
   $('run').textContent = on ? '复核中…' : '开始复核';
 }
@@ -783,7 +803,8 @@ function initLocal() {
     const timer = setInterval(progress, 1000);
     try {
       const body = { same_origin: $('origin').checked };
-      for (const [id, items] of Object.entries(uploads)) body[id] = await Promise.all(items.map(encode));
+      for (const [id, items] of Object.entries(uploads))
+        body[id] = await Promise.all(items.map(encode));
       await request(body, 'custom');
       $('upload').close();
       toast('复核完成 · 本次改版 ' + result.design.changes.length + ' 项差异');

@@ -286,8 +286,7 @@ body:has(#inspector[open]) {
   overflow-wrap: anywhere;
 }
 #inspector #locate {
-  margin-top: auto;
-  width: 100%;
+  flex: 1;
   background: #79e8c8;
   border: none;
   color: #092d26;
@@ -341,6 +340,9 @@ body:has(#inspector[open]) {
   }
   .lab {
     height: clamp(345px, 51dvh, 540px);
+  }
+  .lab:has(#proof:not([hidden])) {
+    height: calc(56.25vw + 93px);
   }
   #scene {
     min-height: 0;
@@ -428,5 +430,56 @@ body:has(#inspector[open]) {
   }
   header button {
     padding: 0 5px;
+  }
+}
+#proof {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0 16px;
+}
+.layer-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  grid-column: 1 / -1;
+}
+#inspector #saveProof {
+  height: 43px;
+  flex: none;
+  color: var(--accent);
+  padding: 0 11px;
+}
+#saveProof svg {
+  margin-right: 0;
+}
+#proofStatus {
+  color: var(--amber);
+  grid-column: 1/-1;
+}
+@media (max-width: 1040px) {
+  #inspector .lab-toolbar button {
+    padding: 0 9px;
+  }
+  #inspector #locate {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 398px) {
+  #inspector .lab-toolbar button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #inspector #saveProof {
+    padding: 0 9px;
+  }
+  #labHint {
+    font-size: 11px;
+  }
+  #proof {
+    padding: 0 4px;
   }
 }

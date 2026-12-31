@@ -131,3 +131,68 @@ console.log(JSON.stringify(worst));
         group,
     )
     assert worst < 1e-10
+
+
+def evidence_record(group, label, titles=("旧版", "新版")):
+    """Capture the drawing commands used for the PNG without a native graphics library."""
+    viewer = ROOT / "stencil_review"
+    helpers = (viewer / "workbench.js").read_text(encoding="utf-8")
+    helpers = helpers[helpers.index("const fmt =") : helpers.index("let result,")]
+    evidence = (viewer / "evidence.js").read_text(encoding="utf-8")
+    return run_js(
+        helpers
+        + evidence
+        + """
+const { group, label, titles } = input;
+const index = group.changes.findIndex(c => c.label === label);
+if (index >= 0) group.changes[index].note = 'private-note';
+const paths = [], text = [], transforms = [];
+class Path2D { constructor(d) { this.d = d; } }
+const ctx = {
+  fill(p,rule) { if (p) paths.push([p.d, rule]); },
+  fillText(s) { text.push(s); },
+  measureText(s) { return {width:s.length * 12}; },
+  scale(x,y) { transforms.push([x,y]); },
+  translate(x,y) { transforms.push([x,y]); },
+  save(){}, restore(){}, beginPath(){}, rect(){}, roundRect(){}, clip(){}
+};
+const canvas = { getContext() { return ctx; } };
+const ok = drawEvidence(canvas, group, index, titles);
+console.log(JSON.stringify({ok, paths, text, transforms, size:[canvas.width,canvas.height]}));
+""",
+        {"group": group, "label": label, "titles": titles},
+    )
+
+
+@pytest.mark.parametrize(
+    ("case", "label", "reading"),
+    [("board", "U1.11", "-26.975%"), ("geometry", "TP3.1", "不变"), ("board", "R1.1", "不变")],
+)
+def test_evidence_uses_report_paths_in_one_coordinate_frame(case, label, reading):
+    group = sample(case)[0]
+    c = next(c for c in group["changes"] if c["label"] == label)
+    rec = evidence_record(group, label)
+    assert rec["ok"] and rec["size"] == [1920, 1080]
+    assert "开口面积  " + reading in rec["text"]
+    assert "private-note" not in "".join(rec["text"])
+    assert rec["transforms"][1:3] == rec["transforms"][4:6] == rec["transforms"][7:9]
+    a = c["old_group"] or group["before"][c["before"]]
+    b = c["new_group"] or group["after"][c["after"]]
+    expected = [a, b, a, b, c["before_only"], c["after_only"]]
+    assert rec["paths"] == [[o["path"], "evenodd"] for o in expected if o["path"]]
+
+
+@pytest.mark.parametrize("label", ["R2.2", "TP5.1"])
+def test_evidence_marks_empty_side(label):
+    rec = evidence_record(sample("board")[0], label)
+    assert rec["text"].count("无开口") == 1
+    assert rec["ok"] and len(rec["paths"]) == 3
+
+
+def test_evidence_distinguishes_simulation_and_no_changes():
+    design, _, production = sample("history-only")
+    empty = evidence_record(design, "U1.11")
+    assert not empty["ok"] and not empty["paths"] and not empty["text"]
+    rec = evidence_record(production, "U1.11", ("制作稿", "新版"))
+    assert "模拟制作稿  ·  几何对照" in rec["text"]
+    assert any(s.startswith("仅新版") for s in rec["text"])

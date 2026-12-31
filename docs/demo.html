@@ -1182,6 +1182,126 @@ dialog p {
   }
 }
 
+/* Coordinated colors with the layer inspector and the exported comparison. */
+body {
+  background: #edf3f3;
+}
+header {
+  box-shadow: 0 3px 16px #112e3110;
+}
+header h1 {
+  letter-spacing: 0.015em;
+}
+header h1 span {
+  font-size: 10px;
+  letter-spacing: 0.135em;
+  color: #517574;
+}
+.stage,
+aside {
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #1236380b;
+}
+.stage {
+  background: #0c1c23;
+}
+.bar,
+.datum {
+  background: #112731;
+  color: #d7e9ef;
+  border-color: #28424d;
+}
+.bar strong svg {
+  color: #77e7c4;
+}
+.seg {
+  background: #081920;
+  border-color: #35515b;
+  padding: 3px;
+}
+.bar button[aria-pressed='true'] {
+  color: #eafff9;
+  background: #28514f;
+}
+.bar button:hover {
+  background: #29454c;
+}
+.viewport {
+  background:
+    radial-gradient(#82bdcc33 0.7px, transparent 1px) center / 18px 18px,
+    radial-gradient(ellipse at 48% 41%, #1a3843, transparent 85%),
+    #0b1920;
+}
+.outline {
+  fill: #1b525437;
+  stroke: #8db3bd;
+}
+.fixed {
+  fill: #799099;
+  stroke: #a9c1c8;
+}
+#numbers {
+  display: grid;
+  grid-template-columns: 1.25fr 0.8fr 1fr;
+  gap: 8px;
+  padding: 9px 2px;
+  border-bottom: 1px solid #e6eeed;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #537075;
+}
+#numbers span + span {
+  border-left: 1px solid #e2ebe9;
+  padding-left: 14px;
+}
+#numbers b {
+  display: block;
+  font-size: 16px;
+  color: #19373d;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#numbers span:first-child b {
+  color: #0d705f;
+}
+#numbers span:last-child b[data-warn] {
+  color: #a85506;
+}
+#progress {
+  font-variant-numeric: tabular-nums;
+}
+.filters {
+  margin-top: 10px;
+}
+.row:hover {
+  background: #f1f9f7;
+}
+.row.active {
+  background: #eaf8f3;
+}
+.row .target b {
+  letter-spacing: 0.01em;
+}
+@media (max-height: 780px) and (min-width: 831px) {
+  .context {
+    min-height: 64px;
+  }
+  #numbers {
+    padding: 6px 0;
+  }
+  #numbers b {
+    display: inline;
+    font-size: 13px;
+    margin-left: 5px;
+  }
+  #numbers span + span {
+    padding-left: 7px;
+  }
+  #numbers {
+    grid-template-columns: auto auto auto;
+  }
+}
+
 #inspect {
   background: #eaf8f3;
   border-color: #b4dccf;
@@ -1470,8 +1590,7 @@ body:has(#inspector[open]) {
   overflow-wrap: anywhere;
 }
 #inspector #locate {
-  margin-top: auto;
-  width: 100%;
+  flex: 1;
   background: #79e8c8;
   border: none;
   color: #092d26;
@@ -1525,6 +1644,9 @@ body:has(#inspector[open]) {
   }
   .lab {
     height: clamp(345px, 51dvh, 540px);
+  }
+  .lab:has(#proof:not([hidden])) {
+    height: calc(56.25vw + 93px);
   }
   #scene {
     min-height: 0;
@@ -1614,6 +1736,57 @@ body:has(#inspector[open]) {
     padding: 0 5px;
   }
 }
+#proof {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0 16px;
+}
+.layer-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  grid-column: 1 / -1;
+}
+#inspector #saveProof {
+  height: 43px;
+  flex: none;
+  color: var(--accent);
+  padding: 0 11px;
+}
+#saveProof svg {
+  margin-right: 0;
+}
+#proofStatus {
+  color: var(--amber);
+  grid-column: 1/-1;
+}
+@media (max-width: 1040px) {
+  #inspector .lab-toolbar button {
+    padding: 0 9px;
+  }
+  #inspector #locate {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 398px) {
+  #inspector .lab-toolbar button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #inspector #saveProof {
+    padding: 0 9px;
+  }
+  #labHint {
+    font-size: 11px;
+  }
+  #proof {
+    padding: 0 4px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1633,9 +1806,10 @@ body:has(#inspector[open]) {
 </svg>
 <header>
  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
- <rect width="40" height="40" rx="10" fill="#066c5b"/>
- <path d="M9 11h22v5h-5v-1H14v3h17v11H9v-5h5v1h12v-3H9z" fill="#edfff8"/>
- <path d="M26 11h5v5h-5zM9 24h5v5H9z" fill="#76f0c4"/></svg>
+ <rect width="40" height="40" rx="11" fill="#10272c"/>
+ <rect x="8" y="8" width="10.5" height="10.5" rx="1.7" fill="#ffbd68"/>
+ <g fill="#75edc9"><rect x="21.5" y="8" width="10.5" height="10.5" rx="1.7"/>
+ <rect x="8" y="21.5" width="10.5" height="10.5" rx="1.7"/><rect x="21.5" y="21.5" width="10.5" height="10.5" rx="1.7"/></g></svg>
  <h1>钢网开口复核助手<span>STENCIL REVIEW</span></h1></div>
  <div class="spacer"></div>
  <span class="status" id="status">离线报告</span>
@@ -1721,11 +1895,12 @@ body:has(#inspector[open]) {
  <div class="layer-body">
   <div class="lab">
    <div class="lab-toolbar">
-    <div><button id="exploded" aria-pressed="true">分层</button><button id="curtain" aria-pressed="false">拉帘对照</button></div>
+    <div><button id="exploded" aria-pressed="true">分层</button><button id="curtain" aria-pressed="false">拉帘对照</button><button id="proofView" aria-pressed="false">对照图</button></div>
     <button id="layerReset">复位视角</button>
    </div>
    <div id="scene">
     <canvas id="plates" role="img" aria-label="锡膏开口分层图"></canvas>
+    <canvas id="proof" role="img" aria-label="当前项等比例开口对照图" hidden></canvas>
     <div id="divider" hidden><i>‹　›</i></div>
     <input id="wipe" type="range" aria-label="左右对比分界线" min="0" max="100" value="50" hidden>
    </div>
@@ -1748,7 +1923,11 @@ body:has(#inspector[open]) {
     <div id="layerMetric"></div>
     <div id="layerNotice"></div>
    </div>
-   <button id="locate">在差集中定位 ↗</button>
+   <div class="layer-actions">
+    <button id="saveProof" title="图片包含文件名与当前项几何，不包含备注"><svg><use href="#download"/></svg>保存 PNG</button>
+    <button id="locate">在差集中定位 ↗</button>
+   </div>
+   <span id="proofStatus" role="status" hidden></span>
    <p id="layerFootnote"></p>
   </div>
  </div>
@@ -1757,7 +1936,7 @@ body:has(#inspector[open]) {
  <div class="heading"><h2>如何复核钢网开口</h2><span class="spacer"></span><button class="quiet dismiss" aria-label="关闭说明"><svg><use href="#close"/></svg></button></div>
  <p class="local">导入同一单板已保存的两个版本。可附上旧钢网制作稿，单独核对工厂对旧设计做过的调整。内置示例使用自建测试板和模拟制作稿。</p>
  <h3>01　核对方向和基准</h3><p>仅比较顶层锡膏。先确认两版同向、没有镜像或拼板。板框及定位点只能校正平移。无基准时须自行核实坐标原点。</p>
- <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。选择“差集”可看每侧独有区域，按对面整层扣除重合部分。点“分层复核”旋转查看两层开口，切换“拉帘对照”可在同一坐标下对比局部。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
+ <h3>02　检查每一处差异</h3><p>琥珀色虚线表示旧设计，薄荷色实线表示对比版本。点选清单或图中开口查看局部，按 Esc 回到全板。选择“差集”可看每侧独有区域，按对面整层扣除重合部分。点“分层复核”旋转查看两层开口，切换“拉帘对照”可在同一坐标下对比局部。“对照图”并排列出两版开口和差集，可保存 PNG。分享前请核对图中的文件名和几何。按 ↑ ↓ 切换，点击圆圈标记已复核。尺寸为外接矩形，面积按开口实际几何合计。</p>
  <h3>03　保留复核记录</h3><p>标有“历史调整”的差异也涉及旧版制作稿改动过的开口。点详情中的关联项可来回核对。“制作稿 → 新版”在旧版坐标系内直接比较两者。即使设计无变化，制作稿仍可能与新版不同。导出文件包含所有结果、备注和勾选状态。切换样例、重新导入或刷新会清空当前改动。未提供焊盘或归属不唯一时请人工核实。零差异仅表示本次输入的开口一致。</p>
  <button class="primary dismiss">知道了</button>
 </dialog>
@@ -1901,7 +2080,8 @@ function metric(c) {
   if (!a || !b) return '中心 (' + position((a || b).center) + ') mm';
   if (c.kind === 'reshaped' && c.area_delta === 0) return '轮廓改变 · 面积相同';
   const parts = [];
-  if (c.delta.some(Boolean)) parts.push('ΔX ' + sign(c.delta[0]) + '  ΔY ' + sign(c.delta[1]) + ' mm');
+  if (c.delta.some(Boolean))
+    parts.push('ΔX ' + sign(c.delta[0]) + '  ΔY ' + sign(c.delta[1]) + ' mm');
   if (c.before_ids.length + c.after_ids.length > 2)
     parts.push(c.before_ids.length + ' → ' + c.after_ids.length + ' 窗');
   if (c.area_percent !== null && (c.area_percent || !parts.length))
@@ -1922,7 +2102,8 @@ function switchTo(next) {
   linksLabel = key === 'design' ? '历史调整' : '本次改动';
   $('history').hidden = !result.history;
   $('production').hidden = !result.production;
-  $('simulation').hidden = !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
+  $('simulation').hidden =
+    !result.history || !boards(result.history.files[1]).includes('模拟制作稿');
   for (const id of ['design', 'history', 'production']) {
     press($(id), id === key);
     $(id).querySelector('b').textContent = result[id]?.changes.length ?? 0;
@@ -1933,15 +2114,17 @@ function switchTo(next) {
   document.querySelector('[data-view=old]').textContent = first;
   document.querySelector('[data-view=new]').textContent = second;
   $('total').textContent = view.changes.length;
+  const statistic = (label, value) => {
+    const item = node('span', label);
+    const number = node('b', value);
+    if (label === '待核归属' && value) number.dataset.warn = '';
+    item.append(number);
+    return item;
+  };
   $('numbers').replaceChildren(
-    '开口 ',
-    node('b', view.before.length),
-    ' → ',
-    node('b', view.after.length),
-    '　不变 ',
-    node('b', view.unchanged),
-    '　待核归属 ',
-    node('b', view.changes.filter((c) => c.manual).length),
+    statistic('开口', view.before.length + ' → ' + view.after.length),
+    statistic('未变', view.unchanged),
+    statistic('待核归属', view.changes.filter((c) => c.manual).length),
   );
   $('basis').textContent =
     view.basis +
@@ -1963,7 +2146,8 @@ function switchTo(next) {
     new Option('未复核', 'pending'),
     new Option('待核归属', 'manual'),
   );
-  if (related.size) $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')', 'linked'));
+  if (related.size)
+    $('kind').add(new Option('关联' + linksLabel + ' (' + related.size + ')', 'linked'));
   for (const [type, title] of new Map(view.changes.map((c) => [c.kind, c.title]))) {
     $('kind').add(new Option(title, type));
   }
@@ -2019,7 +2203,8 @@ function renderBoard({ keepViewport = false } = {}) {
       if (selected >= 0 && selected !== i) style += ' faint';
       const el = svg('path', { d: o.path, class: style });
       if (i !== undefined) el.dataset.index = i;
-      const title = i !== undefined ? view.changes[i].label : o.ref ? o.ref + '.' + o.pin : '未变开口';
+      const title =
+        i !== undefined ? view.changes[i].label : o.ref ? o.ref + '.' + o.pin : '未变开口';
       el.append(svg('title', {}, title + '  ' + fmt(o.area) + ' mm²'));
       layers.append(el);
     });
@@ -2036,7 +2221,9 @@ function renderBoard({ keepViewport = false } = {}) {
           class: side + (selected >= 0 && i !== selected ? ' faint' : ''),
         });
         path.dataset.index = i;
-        path.append(svg('title', {}, c.label + ' · 仅' + label + ' ' + areaText(region.area) + ' mm²'));
+        path.append(
+          svg('title', {}, c.label + ' · 仅' + label + ' ' + areaText(region.area) + ' mm²'),
+        );
         layers.append(path);
       }
     });
@@ -2076,7 +2263,11 @@ function draw() {
   const project = (b) => [x + b[0] * scale, y - b[3] * scale, x + b[2] * scale, y - b[1] * scale];
   const used = [...view.before, ...view.after].map((o) => project(o.bounds));
   view.changes.forEach((c, i) => {
-    if (c.manual || (mode === 'old' && !c.before_ids.length) || (mode === 'new' && !c.after_ids.length))
+    if (
+      c.manual ||
+      (mode === 'old' && !c.before_ids.length) ||
+      (mode === 'new' && !c.after_ids.length)
+    )
       return;
     const [l, t, r, b] = project(boundsOf(sides(c, view)));
     const cx = (l + r) / 2,
@@ -2269,7 +2460,8 @@ function describe() {
     const other = key === 'design' ? 'history' : 'design';
     for (const j of related.get(selected)) {
       const otherChange = result[other].changes[j];
-      const area = otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
+      const area =
+        otherChange.area_percent === null ? '' : ' ' + sign(otherChange.area_percent) + '%';
       const link = button(
         linksLabel + ' · ' + otherChange.title + area + '　查看 ↗',
         () => {
@@ -2384,7 +2576,8 @@ $('design').onclick = () => switchTo('design');
 $('history').onclick = () => switchTo('history');
 $('production').onclick = () => switchTo('production');
 $('how').onclick = () => $('guide').showModal();
-for (const el of document.querySelectorAll('.dismiss')) el.onclick = () => el.closest('dialog').close();
+for (const el of document.querySelectorAll('.dismiss'))
+  el.onclick = () => el.closest('dialog').close();
 function menu(show) {
   $('formats').hidden = !show;
   $('save').setAttribute('aria-expanded', String(show));
@@ -2514,7 +2707,9 @@ function slot(id, label) {
     if ($('run').disabled) return;
     $('origin').checked = false;
     uploads[id] = files;
-    names.textContent = files.length ? files.map((f) => f.name).join(' · ') : '拖入文件，或从本机选择';
+    names.textContent = files.length
+      ? files.map((f) => f.name).join(' · ')
+      : '拖入文件，或从本机选择';
     names.title = names.textContent;
     clear.hidden = !files.length;
     importError();
@@ -2533,7 +2728,9 @@ function slot(id, label) {
       if (!files.length) return;
       if (folder) {
         files = files.filter((f) =>
-          /^[^/]+\/(?:[^/]+\.eprj3|(?:pcb|sch)\/.+\.(?:epcb2|esch2|ecfg))$/i.test(f.webkitRelativePath),
+          /^[^/]+\/(?:[^/]+\.eprj3|(?:pcb|sch)\/.+\.(?:epcb2|esch2|ecfg))$/i.test(
+            f.webkitRelativePath,
+          ),
         );
         if (!files.some((f) => /\.eprj3$/i.test(f.name))) {
           set([]);
@@ -2588,7 +2785,9 @@ async function request(body, sampleName) {
   switchTo('design');
 }
 function busy(on) {
-  for (const el of document.querySelectorAll('#sources button,#sources input,#sample,#open,#inspect'))
+  for (const el of document.querySelectorAll(
+    '#sources button,#sources input,#sample,#open,#inspect',
+  ))
     el.disabled = on;
   $('run').textContent = on ? '复核中…' : '开始复核';
 }
@@ -2627,7 +2826,8 @@ function initLocal() {
     const timer = setInterval(progress, 1000);
     try {
       const body = { same_origin: $('origin').checked };
-      for (const [id, items] of Object.entries(uploads)) body[id] = await Promise.all(items.map(encode));
+      for (const [id, items] of Object.entries(uploads))
+        body[id] = await Promise.all(items.map(encode));
       await request(body, 'custom');
       $('upload').close();
       toast('复核完成 · 本次改版 ' + result.design.changes.length + ' 项差异');
@@ -2656,6 +2856,142 @@ if (local) initLocal();
 result = JSON.parse($('data').textContent);
 switchTo('design');
 new ResizeObserver(resetZoom).observe(canvas);
+
+// A single report coordinate frame for all three panels. No screenshots or external fonts.
+function drawEvidence(canvas, group, index, titles) {
+  const { change, old, next, box } = layerSelection(group, index);
+  if (!change) return false;
+  canvas.width = 1920;
+  canvas.height = 1080;
+  const g = canvas.getContext('2d');
+  const mint = '#72f1c6',
+    gold = '#ffbc62',
+    light = '#f2faf9',
+    dim = '#a2b9c0';
+  const font = '"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif';
+  const text = (s, x, y, px, color, weight = 500, limit = 1780) => {
+    g.fillStyle = color;
+    g.font = weight + ' ' + px + 'px ' + font;
+    let value = String(s);
+    if (g.measureText(value).width > limit) {
+      let end = Math.min(160, value.length);
+      while (end && g.measureText(value.slice(0, end) + '…').width > limit) end--;
+      value = value.slice(0, end) + '…';
+    }
+    g.fillText(value, x, y);
+  };
+  const rect = (x, y, w, h, color, r = 0) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+  };
+  rect(0, 0, 1920, 1080, '#0b171e');
+  for (let c = 0; c < 4; c++)
+    rect(74 + 24 * (c % 2), 51 + 24 * (c >> 1), 19, 19, c === 0 ? gold : mint, 3);
+  text('STENCIL REVIEW', 138, 86, 32, light, 750);
+  text('钢网开口复核助手    /    顶层锡膏', 480, 85, 27, dim);
+  const simulated = group.files.some((n) => boards(n).includes('模拟制作稿'));
+  text(
+    simulated ? '模拟制作稿  ·  几何对照' : '同坐标  ·  等比例',
+    1500,
+    85,
+    27,
+    simulated ? gold : dim,
+    550,
+    345,
+  );
+  rect(72, 127, 1776, 2, '#30444b');
+  text(change.label + '   /   ' + change.title, 72, 229, 66, light, 750, 1120);
+  const percent = change.area_percent;
+  const value =
+    percent === null
+      ? '+' + areaText(change.area_delta) + ' mm²'
+      : change.area_delta === 0
+        ? '不变'
+        : percent === 0
+          ? '变化小于 0.001%'
+          : sign(percent) + '%';
+  text('开口面积  ' + value, 1220, 221, 42, mint, 700, 625);
+  text(group.files.map(boards).join('   →   '), 76, 297, 31, dim, 500, 1768);
+  const [bw, bh] = size(box);
+  const scale = Math.min(446 / Math.max(bw, 1e-6), 308 / Math.max(bh, 1e-6));
+  const paint = (shape, color) => {
+    if (!shape?.path) return;
+    g.fillStyle = color;
+    g.fill(new Path2D(shape.path), 'evenodd');
+  };
+  for (let i = 0; i < 3; i++) {
+    const l = 72 + i * 600;
+    const item = [old, next][i];
+    const color = [gold, mint, light][i];
+    rect(l, 345, 576, 530, '#172a33', 22);
+    text(
+      i === 2
+        ? '差集'
+        : titles[i] + '   /   ' + [change.before_ids, change.after_ids][i].length + ' 窗',
+      l + 35,
+      407,
+      33,
+      color,
+      650,
+    );
+    rect(l + 20, 434, 536, 350, '#0c1d24', 10);
+    g.save();
+    g.beginPath();
+    g.rect(l + 20, 434, 536, 350);
+    g.clip();
+    for (let a = 0; a < 14; a++) rect(l + 28 + a * 40, 434, 1, 350, '#21353b');
+    for (let a = 0; a < 9; a++) rect(l + 20, 449 + a * 40, 536, 1, '#21353b');
+    g.translate(l + 288, 609);
+    g.scale(scale, scale);
+    g.translate(-(box[0] + box[2]) / 2, (box[1] + box[3]) / 2);
+    if (i === 2) {
+      paint(old, '#364f58');
+      paint(next, '#364f58');
+      paint(change.before_only, gold);
+      paint(change.after_only, mint);
+    } else paint(item, color);
+    g.restore();
+    if (i !== 2) {
+      text(item ? areaText(item.area) + ' mm²' : '无开口', l + 35, 843, 32, light, 650);
+    } else {
+      text(
+        '仅' + titles[0] + ' ' + areaText(change.before_only.area),
+        l + 32,
+        840,
+        25,
+        gold,
+        550,
+        228,
+      );
+      text(
+        '仅' + titles[1] + ' ' + areaText(change.after_only.area) + ' mm²',
+        l + 276,
+        840,
+        25,
+        mint,
+        550,
+        278,
+      );
+    }
+  }
+  const delta = change.delta
+    ? 'ΔX  ' + sign(change.delta[0]) + ' mm      ΔY  ' + sign(change.delta[1]) + ' mm'
+    : '单侧开口';
+  text(
+    change.manual ? '归属待核  ·  ' + change.manual : delta,
+    76,
+    956,
+    30,
+    change.manual ? gold : light,
+    550,
+    1090,
+  );
+  text('对齐依据  /  ' + group.basis, 1192, 956, 28, dim, 500, 646);
+  text('差集按对侧整层扣除。仅供几何复核，钢网复用须由工艺人员确认。', 76, 1020, 26, dim);
+  return true;
+}
 
 function plateModel(group) {
   const all = layerBounds(group);
@@ -2924,14 +3260,25 @@ function initInspector() {
     if (pending || !dialog.open) return;
     pending = requestAnimationFrame(() => {
       pending = null;
-      if (dialog.open) pick = paint(model, focus, names, state);
+      if (dialog.open && !state.proof) pick = paint(model, focus, names, state);
     });
   }
   function layout() {
-    const wipe = state.wipe;
+    const wipe = state.wipe && !state.proof;
+    $('proofStatus').hidden = true;
+    $('proofView').hidden = $('saveProof').hidden = !focus.change;
+    $('proof').hidden = !state.proof;
+    surface.hidden = state.proof;
+    press($('proofView'), state.proof);
     press($('curtain'), wipe);
-    press($('exploded'), !wipe);
+    press($('exploded'), !wipe && !state.proof);
     $('divider').hidden = $('wipe').hidden = !wipe;
+    if (state.proof) {
+      $('liftControl').hidden = $('layerReset').hidden = true;
+      $('labHint').textContent = '同坐标 · 等比例   /   1920 × 1080';
+      drawEvidence($('proof'), group, index, titles);
+      return;
+    }
     $('divider').style.left = state.split * 100 + '%';
     $('wipe').value = state.split * 100;
     $('liftControl').hidden = wipe;
@@ -2953,6 +3300,7 @@ function initInspector() {
     index = i;
     focus = layerSelection(group, i);
     const { change: c, old, next, box } = focus;
+    if (!c) state.proof = false;
     const count = group.changes.length;
     $('ordinal').textContent = c ? '差异 ' + (i + 1) + ' / ' + count : '全板';
     $('prevSpot').disabled = $('nextSpot').disabled = count < 2;
@@ -3036,15 +3384,15 @@ function initInspector() {
     spot.disabled = !group.changes.length;
     detail(!group.changes.length ? -1 : chosen >= 0 ? chosen : 0);
   }
-  function show(id) {
+  function show(id, target) {
     if ($('inspect').disabled || document.querySelector('dialog[open]')) return;
     paint = layerPainter(surface);
-    state = { ...pose, split: 0.5, wipe: false, local: true };
+    state = { ...pose, split: 0.5, wipe: false, proof: false, local: true };
     $('layerSet').replaceChildren();
     for (const [k, label] of Object.entries(sets)) {
       if (result[k]) $('layerSet').add(new Option(label + ' · ' + result[k].changes.length, k));
     }
-    loadGroup(id, id === key ? selected : -1);
+    loadGroup(id, target ?? (id === key ? selected : -1));
     dialog.showModal();
     dialog.scrollTop = 0;
     redraw();
@@ -3070,13 +3418,38 @@ function initInspector() {
     mode = target >= 0 ? 'diff' : 'both';
     choose(target);
   };
+  $('proofView').onclick = () => {
+    state.proof = true;
+    layout();
+  };
+  $('saveProof').onclick = () => {
+    if (!focus.change) return;
+    // Fixed numeric names avoid leaking paths into the download name.
+    const filename = 'stencil-' + $('layerSet').value + '-' + (index + 1) + '.png';
+    const bitmap = document.createElement('canvas');
+    drawEvidence(bitmap, group, index, titles);
+    bitmap.toBlob((blob) => {
+      if (!blob) {
+        $('proofStatus').textContent = '无法生成图片，请重试';
+        $('proofStatus').hidden = false;
+        return;
+      }
+      const link = node('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }, 'image/png');
+  };
   $('curtain').onclick = () => {
+    state.proof = false;
     state.wipe = true;
     state.split = 0.5;
     state.local = true;
     layout();
   };
   $('exploded').onclick = () => {
+    state.proof = false;
     state.wipe = false;
     layout();
   };
@@ -3130,13 +3503,27 @@ function initInspector() {
     if (dialog.open) return;
     paint = pick = group = focus = model = gesture = null;
     surface.width = surface.height = 0;
+    $('proof').width = $('proof').height = 0;
     $('cutouts').replaceChildren();
     spot.replaceChildren();
   };
   new ResizeObserver(redraw).observe(surface);
   function deepLink() {
-    if (location.hash === '#layers') show('design');
-    if (location.hash === '#layers-production' && result.production) show('production');
+    const hash = location.hash;
+    const proof = hash === '#proof' || hash.startsWith('#proof=');
+    if (!proof && hash !== '#layers' && hash !== '#layers-production') return;
+    const id = hash === '#layers-production' ? 'production' : 'design';
+    if (!result[id]) return;
+    const label = new URLSearchParams(hash.slice(1)).get('proof');
+    const changes = result[id].changes;
+    const target = label ? changes.findIndex((change) => change.label === label) : 0;
+    // A stale reference must not silently show a different aperture.
+    if (proof && (!changes.length || target < 0)) return;
+    if (dialog.open) {
+      state.proof = state.wipe = false;
+      loadGroup(id, target);
+    } else show(id, target);
+    if (proof && dialog.open) $('proofView').click();
   }
   window.addEventListener('hashchange', deepLink);
   deepLink();

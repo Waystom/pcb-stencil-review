@@ -265,14 +265,25 @@ function initInspector() {
     if (pending || !dialog.open) return;
     pending = requestAnimationFrame(() => {
       pending = null;
-      if (dialog.open) pick = paint(model, focus, names, state);
+      if (dialog.open && !state.proof) pick = paint(model, focus, names, state);
     });
   }
   function layout() {
-    const wipe = state.wipe;
+    const wipe = state.wipe && !state.proof;
+    $('proofStatus').hidden = true;
+    $('proofView').hidden = $('saveProof').hidden = !focus.change;
+    $('proof').hidden = !state.proof;
+    surface.hidden = state.proof;
+    press($('proofView'), state.proof);
     press($('curtain'), wipe);
-    press($('exploded'), !wipe);
+    press($('exploded'), !wipe && !state.proof);
     $('divider').hidden = $('wipe').hidden = !wipe;
+    if (state.proof) {
+      $('liftControl').hidden = $('layerReset').hidden = true;
+      $('labHint').textContent = '同坐标 · 等比例   /   1920 × 1080';
+      drawEvidence($('proof'), group, index, titles);
+      return;
+    }
     $('divider').style.left = state.split * 100 + '%';
     $('wipe').value = state.split * 100;
     $('liftControl').hidden = wipe;
@@ -294,6 +305,7 @@ function initInspector() {
     index = i;
     focus = layerSelection(group, i);
     const { change: c, old, next, box } = focus;
+    if (!c) state.proof = false;
     const count = group.changes.length;
     $('ordinal').textContent = c ? '差异 ' + (i + 1) + ' / ' + count : '全板';
     $('prevSpot').disabled = $('nextSpot').disabled = count < 2;
@@ -377,15 +389,15 @@ function initInspector() {
     spot.disabled = !group.changes.length;
     detail(!group.changes.length ? -1 : chosen >= 0 ? chosen : 0);
   }
-  function show(id) {
+  function show(id, target) {
     if ($('inspect').disabled || document.querySelector('dialog[open]')) return;
     paint = layerPainter(surface);
-    state = { ...pose, split: 0.5, wipe: false, local: true };
+    state = { ...pose, split: 0.5, wipe: false, proof: false, local: true };
     $('layerSet').replaceChildren();
     for (const [k, label] of Object.entries(sets)) {
       if (result[k]) $('layerSet').add(new Option(label + ' · ' + result[k].changes.length, k));
     }
-    loadGroup(id, id === key ? selected : -1);
+    loadGroup(id, target ?? (id === key ? selected : -1));
     dialog.showModal();
     dialog.scrollTop = 0;
     redraw();
@@ -411,13 +423,38 @@ function initInspector() {
     mode = target >= 0 ? 'diff' : 'both';
     choose(target);
   };
+  $('proofView').onclick = () => {
+    state.proof = true;
+    layout();
+  };
+  $('saveProof').onclick = () => {
+    if (!focus.change) return;
+    // Fixed numeric names avoid leaking paths into the download name.
+    const filename = 'stencil-' + $('layerSet').value + '-' + (index + 1) + '.png';
+    const bitmap = document.createElement('canvas');
+    drawEvidence(bitmap, group, index, titles);
+    bitmap.toBlob((blob) => {
+      if (!blob) {
+        $('proofStatus').textContent = '无法生成图片，请重试';
+        $('proofStatus').hidden = false;
+        return;
+      }
+      const link = node('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }, 'image/png');
+  };
   $('curtain').onclick = () => {
+    state.proof = false;
     state.wipe = true;
     state.split = 0.5;
     state.local = true;
     layout();
   };
   $('exploded').onclick = () => {
+    state.proof = false;
     state.wipe = false;
     layout();
   };
@@ -471,13 +508,27 @@ function initInspector() {
     if (dialog.open) return;
     paint = pick = group = focus = model = gesture = null;
     surface.width = surface.height = 0;
+    $('proof').width = $('proof').height = 0;
     $('cutouts').replaceChildren();
     spot.replaceChildren();
   };
   new ResizeObserver(redraw).observe(surface);
   function deepLink() {
-    if (location.hash === '#layers') show('design');
-    if (location.hash === '#layers-production' && result.production) show('production');
+    const hash = location.hash;
+    const proof = hash === '#proof' || hash.startsWith('#proof=');
+    if (!proof && hash !== '#layers' && hash !== '#layers-production') return;
+    const id = hash === '#layers-production' ? 'production' : 'design';
+    if (!result[id]) return;
+    const label = new URLSearchParams(hash.slice(1)).get('proof');
+    const changes = result[id].changes;
+    const target = label ? changes.findIndex((change) => change.label === label) : 0;
+    // A stale reference must not silently show a different aperture.
+    if (proof && (!changes.length || target < 0)) return;
+    if (dialog.open) {
+      state.proof = state.wipe = false;
+      loadGroup(id, target);
+    } else show(id, target);
+    if (proof && dialog.open) $('proofView').click();
   }
   window.addEventListener('hashchange', deepLink);
   deepLink();

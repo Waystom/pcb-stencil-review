@@ -1174,3 +1174,123 @@ dialog p {
     display: none;
   }
 }
+
+/* Coordinated colors with the layer inspector and the exported comparison. */
+body {
+  background: #edf3f3;
+}
+header {
+  box-shadow: 0 3px 16px #112e3110;
+}
+header h1 {
+  letter-spacing: 0.015em;
+}
+header h1 span {
+  font-size: 10px;
+  letter-spacing: 0.135em;
+  color: #517574;
+}
+.stage,
+aside {
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #1236380b;
+}
+.stage {
+  background: #0c1c23;
+}
+.bar,
+.datum {
+  background: #112731;
+  color: #d7e9ef;
+  border-color: #28424d;
+}
+.bar strong svg {
+  color: #77e7c4;
+}
+.seg {
+  background: #081920;
+  border-color: #35515b;
+  padding: 3px;
+}
+.bar button[aria-pressed='true'] {
+  color: #eafff9;
+  background: #28514f;
+}
+.bar button:hover {
+  background: #29454c;
+}
+.viewport {
+  background:
+    radial-gradient(#82bdcc33 0.7px, transparent 1px) center / 18px 18px,
+    radial-gradient(ellipse at 48% 41%, #1a3843, transparent 85%),
+    #0b1920;
+}
+.outline {
+  fill: #1b525437;
+  stroke: #8db3bd;
+}
+.fixed {
+  fill: #799099;
+  stroke: #a9c1c8;
+}
+#numbers {
+  display: grid;
+  grid-template-columns: 1.25fr 0.8fr 1fr;
+  gap: 8px;
+  padding: 9px 2px;
+  border-bottom: 1px solid #e6eeed;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #537075;
+}
+#numbers span + span {
+  border-left: 1px solid #e2ebe9;
+  padding-left: 14px;
+}
+#numbers b {
+  display: block;
+  font-size: 16px;
+  color: #19373d;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#numbers span:first-child b {
+  color: #0d705f;
+}
+#numbers span:last-child b[data-warn] {
+  color: #a85506;
+}
+#progress {
+  font-variant-numeric: tabular-nums;
+}
+.filters {
+  margin-top: 10px;
+}
+.row:hover {
+  background: #f1f9f7;
+}
+.row.active {
+  background: #eaf8f3;
+}
+.row .target b {
+  letter-spacing: 0.01em;
+}
+@media (max-height: 780px) and (min-width: 831px) {
+  .context {
+    min-height: 64px;
+  }
+  #numbers {
+    padding: 6px 0;
+  }
+  #numbers b {
+    display: inline;
+    font-size: 13px;
+    margin-left: 5px;
+  }
+  #numbers span + span {
+    padding-left: 7px;
+  }
+  #numbers {
+    grid-template-columns: auto auto auto;
+  }
+}
