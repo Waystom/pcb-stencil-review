@@ -1,8 +1,10 @@
 # PCB 改版钢网开口复核助手
 
-**只改丝印，旧钢网就能直接用吗？** 在自建测试板上，旧版 A 和丝印版 S 的 21 个开口完全重合。但旧钢网模拟制作稿曾缩小 R1.1 和 U1.11，直接对照 S 版，仍有两处要复核。
+**改版后，旧钢网还能用吗？** 先核对两版设计，再把旧钢网制作稿与新版直接对齐。自建测试板从 A 改到 B，U1.11 从一整窗变成四小窗，开口面积减少了 **26.975%**。换成只改丝印的 S 版，设计开口完全重合，但模拟制作稿里的两处历史缩窗仍需核对。
 
-[▶ 看 1 分 45 秒实操演示](https://waystom.github.io/pcb-stencil-review/) · [独立测试板交互报告](https://waystom.github.io/pcb-stencil-review/demo.html) · [仅改丝印的反例](https://waystom.github.io/pcb-stencil-review/silk.html) · [等面积异形开口](https://waystom.github.io/pcb-stencil-review/geometry.html)
+[![演示封面。独立测试板两版顶层锡膏开口的分层示意，点击观看视频](docs/cover.jpg)](https://waystom.github.io/pcb-stencil-review/)
+
+[▶ 观看 1 分 36 秒演示](https://waystom.github.io/pcb-stencil-review/) · [旋转分层图](https://waystom.github.io/pcb-stencil-review/demo.html#layers) · [只改丝印](https://waystom.github.io/pcb-stencil-review/silk.html#layers-production) · [等面积改形](https://waystom.github.io/pcb-stencil-review/geometry.html#proof=TP3.1) · [视频时间点与验收证据](docs/validation.md)
 
 工具通过嘉立创 EDA 专业版 CLI 读取已保存工程的副本，也可直接比较 Gerber 文件。比较顶层锡膏开口，根据焊盘信息定位位号和引脚。在本机运行，无需接入大模型或上传工程到演示网站。
 
@@ -25,6 +27,9 @@
 1. 点 **分层复核**，选择 **U1.11**。拖动图形旋转视角，调节间距。点选有变化的开口可直接切换差异项。切到 **拉帘对照**，左右拖动分界线观察整窗变四窗。开口总面积从 31.2257 降至 22.8025 mm²，减少 26.975%。点 **在差集中定位** 回到该项。
 
    上下两层展示同一坐标系中的顶层锡膏开口。金色是基准侧，银色板上的孔是对比侧。拉帘和两张局部图采用相同基准和比例。没有板框时用示意边界。颜色、厚度和间距不代表实际材料或尺寸。
+
+   选择[**对照图**](https://waystom.github.io/pcb-stencil-review/demo.html#proof)，在同一坐标和比例下查看两版开口和差集。用 **保存 PNG** 导出 1920 × 1080 的单项图片。图片包含输入名称、位号、轮廓、面积和对齐依据，不含复核备注。分享前请核对文件名及设计信息。
+
 2. 点 **历史调整**。同一个焊盘在模拟制作稿中只缩小了 16.703%。点 **本次改动** 回到四窗，两个百分比都以旧设计为基准。
 3. 切到 **制作稿 → 新版**，点 **U1.11**。差集里，琥珀色十字是仅制作稿开口的部分，薄荷色边缘是仅新版开口的部分。两者分别为 3.9801 和 0.7727 mm²。切换叠加、差集、单层时保留当前缩放和平移。
 4. 填写复核备注，标为已复核。选择 **导出报告** 可保存带勾选状态和备注的离线 HTML、CSV 清单或完整 JSON。分享前请检查报告中的文件名、几何数据和备注。
@@ -125,7 +130,7 @@ ruff format --check stencil_review tests tools
 python tools/build_demo.py
 ~~~
 
-浏览器几何投影测试会调用本机的 Node.js，缺少 Node.js 时 pytest 跳过相关用例。使用工作台或阅读离线报告无需安装 Node.js。
+浏览器几何投影和对照图测试会调用本机的 Node.js，缺少 Node.js 时 pytest 跳过相关用例。使用工作台或阅读离线报告无需安装 Node.js。
 
 `tools/build_demo.py` 从公开样例生成说明图及三份离线演示。欢迎在 [Issues](https://github.com/Waystom/pcb-stencil-review/issues) 提交已脱敏的最小反例。
 

@@ -1,20 +1,24 @@
 # 复核方法与验收记录
 
-2026 年 12 月 30 日 · v0.3.0 · Linux x64。验证对象为软件、测试工程和导出的几何。没有采购、开钢网、印刷或贴装实测。
+2027 年 1 月 1 日 · v0.4.0 · Linux x64。验证对象为软件、测试工程和导出的几何。没有采购、开钢网、印刷或贴装实测。
 
 ## 从立项目标到可复现证据
 
-[实操演示](https://waystom.github.io/pcb-stencil-review/)为 1 分 45 秒的中文操作画面剪辑，等待过程有缩短。三个交互报告均可保存后离线打开。
+[观看分章演示](https://waystom.github.io/pcb-stencil-review/) · [下载 MP4](https://waystom.github.io/pcb-stencil-review/demo.mp4) · #嘉立创EDA AI生态热身赛
+
+全片 1 分 36 秒，1920 × 1080，24 帧/秒，含中文字幕和原创器乐配乐。工程导入、清单、备注和异常处理使用 2026 年 12 月录制的 v0.3 实操片段，等待时间有缩短。分层和拉帘使用 v0.4 查看器与 A、B 两版公开开口数据渲染。00:59 展示的是单项 PNG 输出样张。三个交互报告均可离线保存。
 
 | 立项目标 | 视频位置 | 复现入口 |
 | --- | --- | --- |
-| 通过专业版 CLI 读取工程和顶层助焊 Gerber，保留原件 | 00:05–00:19 | [公开工程与标注](../hardware/README.md) · [实机验证脚本](../tools/verify_boards.py) |
-| 按基准对齐，定位移动、增删和形状变化 | 00:19–00:43 | [A → B 清单](https://waystom.github.io/pcb-stencil-review/demo.html) · [设计预期](../tests/test_coupon.py) |
-| 区分历史制作与本次改版 | 00:43–00:59 | 选 U1.11，看历史调整，再到“制作稿 → 新版”打开同一位置的差集 |
-| 离线复核、备注与清单交付 | 00:59–01:07 | [工作台与静态报告检验](../tests/test_ui.py) · [CLI 验收](../tests/test_cli.py) |
-| 仅改丝印时设计零差异 | 01:07–01:18 | [丝印对照](https://waystom.github.io/pcb-stencil-review/silk.html) · [光圈重编号独立用例](../tests/test_examples.py) |
-| 复杂开口与等面积改形 | 01:18–01:31 | [合成异形样例](https://waystom.github.io/pcb-stencil-review/geometry.html) · [解析验证](../tests/test_complex.py) |
-| 基准冲突时停止 | 01:31–01:37 | `stencil-review examples/base.json examples/conflict.json --same-origin --out out/blocked`，预期退出码 2 |
+| 通过专业版 CLI 读取工程和顶层助焊 Gerber，保留原件 | 00:08–00:19 | [公开工程与标注](../hardware/README.md) · [实机验证脚本](../tools/verify_boards.py) |
+| 按基准对齐，定位移动、增删和形状变化 | 00:19–00:25 | [A → B 清单](https://waystom.github.io/pcb-stencil-review/demo.html) · [设计预期](../tests/test_coupon.py) |
+| 复核 U1.11 一窗拆四窗 | 00:25–00:39 | [分层和拉帘](https://waystom.github.io/pcb-stencil-review/demo.html#layers) · [投影与导出校验](../tests/test_layers.py) |
+| 区分历史制作与本次改版 | 00:39–00:53 | 选 U1.11，看历史调整，再到“制作稿 → 新版”打开同一位置的差集 |
+| 离线复核、备注与清单交付 | 00:53–00:59 | [工作台与静态报告检验](../tests/test_ui.py) · [CLI 验收](../tests/test_cli.py) |
+| 保存单项 PNG | 00:59–01:05 | [U1.11 的对照图](https://waystom.github.io/pcb-stencil-review/demo.html#proof)，选“保存 PNG”，核对左、中图面积与右图差集 |
+| 仅改丝印时设计零差异 | 01:05–01:16 | [丝印对照](https://waystom.github.io/pcb-stencil-review/silk.html) · [光圈重编号独立用例](../tests/test_examples.py) |
+| 复杂开口与等面积改形 | 01:16–01:25 | [TP3.1 对照图](https://waystom.github.io/pcb-stencil-review/geometry.html#proof=TP3.1) · [解析验证](../tests/test_complex.py) |
+| 基准冲突时停止 | 01:25–01:31 | `stencil-review examples/base.json examples/conflict.json --same-origin --out out/blocked`，预期退出码 2 |
 
 ## 一块独立样板，三个工程
 
@@ -42,10 +46,18 @@ Stencil-Coupon-B.eprj3  板框与 24 个开口一致，22 个焊盘一致
 
 ## 图形界面与交付
 
+### v0.4 分层复核和图片导出
+
+- 在桌面浏览器（1280 × 712）从样例页打开分层图，切换拉帘和对照图，验证 U1.11 的 PNG 下载事件。再切换到下一项 C1.1，返回分层。手机宽度 375 和 390 像素下检查单项对照图、制作稿对照和差集定位。
+- 对照图按选中项在两版中的联合范围取景。三栏使用相同坐标和比例，差集沿用报告的整层扣除结果。自动测试逐项检查分窗、平移、等面积改形、新增、删除和无差异，另检查模拟数据标识和备注隔离。
+- Linux x64，Python 3.10.12、Shapely 2.1.2、pytest 9.2.0、Node.js 22。113 项测试通过。另建空环境安装 v0.4.0 wheel，在仓库包目录以外生成四组样例报告，核验无变化、存在变化、定位冲突三条命令行路径，退出码依次为 0、1、2。冲突时没有新报告。
+
+### v0.3 实机操作记录（2026 年 12 月）
+
 - 在图形界面选取 A 和 B 的完整工程目录，并导入模拟制作稿、板框和清单。通过 EDA 比较后，导出 JSON，与 CLI 直读同组文件得到的结构逐字段核对。仅 U1.11 人工勾选和备注不同，三组几何、面积、关联、编号一致。两份 CSV 都有 18 列、14 条数据（6 + 2 + 6），数值相同。
 - 筛选移动显示 R1.1、R1.2，都是 (+0.508, −0.381) mm。按清单选中 U1.11，跳转到历史制作再返回，填写备注并勾选。HTML、CSV 和 JSON 均可导出。工作台导入冲突样例后明确提示本次未生成报告，背景保留上一次结果。
 - 切层回归验证覆盖离线报告和本机工作台。选中 U1.11 后切换叠加、单层与差集，缩放和画布中心保持不变，按 Esc 后全板仍可切层。合成样例的 TP3.1 还验证了手动放大后切层。各次均核对 SVG 变换与可见区域。
-- 使用 Python 3.10.12、Shapely 2.1.2、pytest 9.2.0。由 GitHub 克隆并在新虚拟环境安装 wheel，验证命令行返回 0、1、2 的实际路径。共 98 项自动测试，含三份公开示例与当前查看器及预期数据的一致性检验。[三方几何测试](../tests/test_production.py)还独立计算了整层差集，检验跨焊盘重叠、多窗整体移动和三方基准冲突。
+- 使用 Python 3.10.12、Shapely 2.1.2、pytest 9.2.0。由 GitHub 克隆并在新虚拟环境安装 wheel，验证命令行返回 0、1、2 的实际路径。当时共 98 项自动测试，含三份公开示例与当前查看器及预期数据的一致性检验。[三方几何测试](../tests/test_production.py)还独立计算了整层差集，检验跨焊盘重叠、多窗整体移动和三方基准冲突。
 
 ## 异形开口专项
 

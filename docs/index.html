@@ -1,130 +1,705 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="PCB 改版钢网开口复核助手项目演示。用嘉立创 EDA 工程比较新旧设计与模拟钢网制作稿，定位焊盘差异。#嘉立创EDA AI生态热身赛">
-<meta name="theme-color" content="#0c1b28">
-<title>PCB 改版钢网开口复核助手 · 项目演示</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#112b3c;background:#f3f7f8;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-a{color:inherit;text-underline-offset:4px}a,button{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:3px solid #df9627;outline-offset:3px}
-.wrap{max-width:1320px;padding:0 clamp(20px,5vw,68px);margin:auto}
-.dark{background:#0c1b28;color:#f6fbff;padding-bottom:30px}
-nav,nav a,.row,header,.meta,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav,.row,header,footer{justify-content:space-between}
-nav{border-bottom:1px solid #29404e;padding:19px 0;font-size:14px}nav a{text-decoration:none;color:#bfd4df;gap:7px}nav a:hover,.meta a:hover{color:#79f4d6}
-.word{display:flex;align-items:center;gap:12px;letter-spacing:.14em;font-size:13px;font-weight:720}
-.word small{color:#9db8c9;letter-spacing:.06em;font-weight:500}
-.logo{width:27px;height:27px;border:2px solid #ffbf6c;background:linear-gradient(to right,transparent 43%,#0c1b28 43% 57%,transparent 57%),linear-gradient(transparent 43%,#0c1b28 43% 57%,transparent 57%),#5be3c4;box-shadow:0 0 0 3px #0c1b28 inset}
-header{margin:26px 0 24px}h1,h2,h3,p{margin:0}
-h1{font-size:clamp(26px,3.3vw,43px);line-height:1.23;letter-spacing:-.025em}header p{font-size:16px;color:#b6cdd9;margin-top:9px}
-.try{background:#73eacb;color:#092c2a;padding:11px 20px;border-radius:7px;font-weight:700;text-decoration:none;white-space:nowrap}.try:hover{background:#9cf6df}
-.player{display:grid;grid-template-columns:minmax(0,1fr) minmax(256px,26%);gap:20px}
-video{border-radius:10px;display:block;width:100%;height:100%;aspect-ratio:16/9;background:#07131d;outline:1px solid #2a485a}
-aside{border:1px solid #2a485a;border-radius:10px;background:#102332;display:flex;flex-direction:column;overflow:hidden}
-aside .row{padding:14px 19px 11px;border-bottom:1px solid #2a485a;color:#d8ecf3;font-size:15px}
-time,.small{font:14px/1.5 ui-monospace,Consolas,monospace;color:#9bb6c9}
-button{font:inherit;text-align:left;display:flex;align-items:center;gap:16px;padding:8px 12px 8px 17px;background:none;color:#d3e2eb;border:0;border-left:3px solid transparent;cursor:pointer;font-size:15px;flex:1}
-button:hover{background:#1c3547;color:white}button[aria-current]{background:#173b41;border-color:#60e2be;color:#cafcef}button[aria-current] time{color:#68edcc}
-.meta{color:#b0c6d4;font-size:14px;margin-top:17px;gap:7px 20px}.meta a{color:#d4e7f2}.meta strong{color:#68dfc1;font-weight:500}
-section{padding:34px 0 32px}h2{font-size:25px;line-height:1.4}.soft{color:#486374;font-size:15px}
-.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:19px 0 23px}
-.card{display:flex;flex-direction:column;background:white;border:1px solid #d5e2e8;border-radius:10px;text-decoration:none;padding:22px;gap:10px}
-.card:hover{border-color:#168372;box-shadow:0 5px 14px #1c544b0d}.card:hover b{color:#04594c}
-.card small{font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.035em;color:#147769}
-.card h3{font-size:20px}.card p{color:#425e6f;font-size:15px;margin-bottom:5px}.card b{color:#08705e;font-size:15px;margin-top:auto}
-footer{border-top:1px solid #d5e2e8;padding:20px 0 28px;color:#506879;font-size:14px}
-#fallback{color:#ffca86;margin-top:10px}
-@media(max-width:1020px){.player{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}aside .row{grid-column:1/-1}button{padding:11px}.samples{gap:10px}.card{padding:16px}}
-@media(max-width:730px){.samples{grid-template-columns:1fr}.word{font-size:11px}nav{gap:10px}.word small{display:none}header{margin:21px 0}header p{font-size:15px}.try{font-size:14px;padding:8px 14px}.player{gap:12px}button{font-size:13px;gap:6px;padding:9px 2px 9px 6px}time{font-size:12px}.meta{font-size:13px}section{padding-top:24px}.row{gap:5px}aside .row{padding:9px 12px}.logo{width:23px;height:23px}footer{justify-content:flex-start}}
-@media(max-width:395px){aside{grid-template-columns:1fr}button{padding:7px 12px;gap:14px}}
-</style>
-</head>
-<body>
-<main>
-<div class="dark">
-<div class="wrap">
-<nav aria-label="项目导航">
-<span class="word"><span aria-hidden="true" class="logo"></span>STENCIL REVIEW <small>v0.3.0</small></span>
-<a href="https://github.com/Waystom/pcb-stencil-review">GitHub 源码 ↗</a>
-</nav>
-<header>
-<div><h1>PCB 改版钢网开口复核助手</h1>
-<p>只改了丝印，旧钢网就能直接用吗？用三版嘉立创 EDA 工程和一份模拟制作稿逐项核对。</p></div>
-<a class="try" href="./demo.html#layers">旋转查看分层图　↗</a>
-</header>
-<div class="player">
-<video controls playsinline poster="./cover.jpg" preload="metadata" aria-label="PCB 改版钢网开口复核助手演示视频" aria-describedby="description">
-<source src="./demo.mp4" type="video/mp4">
-<a href="./demo.mp4">直接观看 MP4</a>
-</video>
-<aside aria-label="演示章节">
-<div class="row"><strong>跳转到章节</strong><span class="small">01:45</span></div>
-<button data-sec="0" aria-current="true"><time>00:00</time>复核场景与测试板</button>
-<button data-sec="10"><time>00:10</time>导入 EDA 工程</button>
-<button data-sec="19"><time>00:19</time>位移与散热焊盘分窗</button>
-<button data-sec="43"><time>00:43</time>追溯旧钢网调整</button>
-<button data-sec="59"><time>00:59</time>备注与导出</button>
-<button data-sec="67"><time>01:07</time>设计无改动，仍有差异</button>
-<button data-sec="78"><time>01:18</time>等面积六边形</button>
-<button data-sec="91"><time>01:31</time>基准冲突与适用范围</button>
-</aside>
-</div>
-<p id="fallback" hidden role="status">当前浏览器未能播放视频，可下载 MP4 或使用下方的交互报告。</p>
-<div class="meta" id="description">
-<strong>#嘉立创EDA AI生态热身赛</strong><span>工具生态赛道 · 项目演示</span><span>真实操作画面剪辑 · 中文字幕 · 无旁白</span>
-<a href="./demo.mp4" download>下载 MP4（7.4 MiB）</a>
-<a href="https://github.com/Waystom/pcb-stencil-review/blob/main/docs/validation.md">查看验收记录</a>
-</div>
-</div>
-</div>
-<div class="wrap">
-<section>
-<div class="row"><h2>亲手核对三组结果</h2><span class="soft">无需安装。下方报告只含公开样例，可离线保存。</span></div>
-<div class="samples">
-<a class="card" href="./demo.html">
-<small>01　/　A → B</small><h3>整窗改四窗，面积少了多少？</h3>
-<p>点“分层复核”，在 U1.11 拖动拉帘看四个开口。再看历史调整，核对设计减少的 26.975% 与模拟制作稿减少的 16.703%。</p><b>查看 6 项设计变化 ↗</b>
-</a>
-<a class="card" href="./silk.html">
-<small>02　/　A → S</small><h3>设计没变，制作稿变过</h3>
-<p>21 个开口全部重合。点“制作稿 → 新版”，查看 R1.1 和 U1.11 两处差异，以及仅在新版出现的 5.7431 mm²。</p><b>核对两处制作差异 ↗</b>
-</a>
-<a class="card" href="./geometry.html">
-<small>03　/　GERBER</small><h3>面积相同，轮廓仍会改变</h3>
-<p>合成样例中，TP3.1 绕中心旋转 30°。点选它后切到差集，观察两侧各 1.1658 mm² 的独有区域。</p><b>检查异形开口 ↗</b>
-</a>
-</div>
-<p class="soft">工具比较同向单板的顶层锡膏开口。测试板为自建无源工程，制作稿为模拟数据，未打样或印刷。实物钢网能否复用由工艺人员确认。</p>
-</section>
-<footer><span>Waystom　/　Apache-2.0</span>
-<a href="https://github.com/Waystom/pcb-stencil-review/tree/main/hardware">测试工程与人工标注</a>
-<a href="https://github.com/Waystom/pcb-stencil-review#用图形界面导入自己的设计">本机运行指南</a></footer>
-</div>
-</main>
-<script>
-const video = document.querySelector('video');
-const chapters = Array.from(document.querySelectorAll('button[data-sec]'));
-const fallback = document.querySelector('#fallback');
-function highlight() {
-  const i = chapters.filter(b => Number(b.dataset.sec) <= video.currentTime).length - 1;
-  chapters.forEach((b, j) => {
-    if (i === j) b.setAttribute('aria-current','true');
-    else b.removeAttribute('aria-current');
-  });
-}
-chapters.forEach(b => b.addEventListener('click', async () => {
-  try {
-    video.currentTime = Number(b.dataset.sec);
-    await video.play();
-  } catch (e) {
-    if (e.name !== 'AbortError') fallback.hidden = false;
-  }
-}));
-video.addEventListener('timeupdate', highlight);
-video.addEventListener('playing', () => fallback.hidden = true);
-video.addEventListener('error', () => fallback.hidden = false);
-video.querySelector('source').addEventListener('error', () => fallback.hidden = false);
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PCB 改版钢网开口复核助手 · 交互演示</title>
+    <meta
+      name="description"
+      content="对照嘉立创 EDA 工程、Gerber 与模拟钢网制作稿。旋转查看分窗、拖动拉帘，带走一张标明面积和差集的对照图。#嘉立创EDA AI生态热身赛"
+    />
+    <meta name="theme-color" content="#091419" />
+    <meta property="og:image" content="https://waystom.github.io/pcb-stencil-review/cover.jpg" />
+    <meta property="og:title" content="改版后，旧钢网还能用吗？｜钢网开口复核助手" />
+    <meta
+      property="og:description"
+      content="用三个可以动手核对的例子，检查这次改版与旧制作稿的差异。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffbc62' d='M0 0H18V18H0Z'/%3E%3Cpath fill='%2372f1c6' d='M22 0H40V18H22ZM0 22H18V40H0ZM22 22H40V40H22Z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --mint: #78f0cb;
+        --gold: #ffc06b;
+        --muted: #a6b9bf;
+        --line: #263940;
+        --low: #0d1e25;
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          'Noto Sans CJK SC',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        color: #eef8f6;
+        background: #091419;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        width: min(1376px, 92vw);
+        background: radial-gradient(ellipse at 35% 0, #13303388, transparent 55%) no-repeat;
+      }
+      a,
+      button {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button {
+        font: inherit;
+      }
+      a:hover {
+        color: var(--mint);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      video:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 4px;
+      }
+      header,
+      header a,
+      footer,
+      .hero,
+      .meta,
+      .mark,
+      .links,
+      .section {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      header,
+      .hero,
+      footer,
+      .section {
+        justify-content: space-between;
+      }
+      header {
+        height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+      .mark {
+        font-weight: 780;
+        font-size: 17px;
+        letter-spacing: 0.04em;
+        gap: 13px;
+      }
+      .logo {
+        width: 12px;
+        height: 12px;
+        background: var(--gold);
+        border-radius: 2px;
+        align-self: flex-start;
+        margin: 1px 15px 0 0;
+        box-shadow:
+          15px 0 var(--mint),
+          0 15px var(--mint),
+          15px 15px var(--mint);
+      }
+      .mark small {
+        font:
+          13px ui-monospace,
+          monospace;
+        color: var(--muted);
+        letter-spacing: 0;
+      }
+      .links {
+        font-size: 14px;
+        gap: 26px;
+      }
+      .links a {
+        gap: 6px;
+      }
+      .hero {
+        margin: 30px 0 26px;
+      }
+      .hero p,
+      .section p {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 6px 0 0;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        line-height: 1.32;
+      }
+      h1 {
+        font-size: clamp(24px, 3vw, 40px);
+        letter-spacing: -0.03em;
+      }
+      .try {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #092a25;
+        background: var(--mint);
+        border-radius: 10px;
+        padding: 14px 23px;
+        gap: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .try:hover {
+        background: #a6ffde;
+        color: #061914;
+      }
+      .try svg {
+        width: 23px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .theater {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(250px, 21vw, 311px);
+        gap: 18px;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 15px;
+        background: #071318;
+        outline: 1px solid #315054;
+        align-self: center;
+      }
+      nav {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: clamp(10px, 1.3vw, 20px);
+        background: #0d1c22;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2px;
+      }
+      nav h2 {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 9px 11px;
+        border-bottom: 1px solid var(--line);
+      }
+      .time,
+      button span,
+      .tag {
+        font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+        letter-spacing: 0.03em;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        display: flex;
+        align-items: center;
+        background: transparent;
+        border: 0;
+        padding: 6px 10px;
+        line-height: 1.4;
+        gap: 14px;
+        border-radius: 8px;
+        min-height: 36px;
+        font-size: 15px;
+        text-align: left;
+        color: #d8e5e6;
+      }
+      button span {
+        color: #94aab3;
+      }
+      button:hover {
+        background: #1a3037;
+      }
+      button[aria-current] {
+        background: #173a36;
+        color: var(--mint);
+        font-weight: 650;
+      }
+      button[aria-current] span {
+        color: inherit;
+      }
+      button[aria-current]::after {
+        content: '';
+        margin-left: auto;
+        border-left: 7px solid var(--mint);
+        border-top: 5px solid transparent;
+        border-bottom: 5px solid transparent;
+      }
+      .meta,
+      footer {
+        font-size: 14px;
+        flex-wrap: wrap;
+        color: var(--muted);
+      }
+      .meta {
+        gap: 12px 22px;
+        margin: 19px 0 0;
+      }
+      .meta span {
+        margin-right: auto;
+      }
+      .meta a {
+        color: #ceece5;
+        border-bottom: 1px solid #48706e;
+      }
+      #fallback {
+        color: var(--gold);
+      }
+      .section {
+        margin: 54px 0 20px;
+      }
+      .section h2 {
+        font-size: 24px;
+      }
+      .section a {
+        font-size: 15px;
+        color: var(--mint);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .card {
+        position: relative;
+        background: linear-gradient(118deg, #11282e, #0e1d23);
+        padding: 26px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        transition:
+          border-color 0.16s,
+          background-color 0.16s;
+      }
+      .card:hover {
+        border-color: var(--mint);
+      }
+      .card .tag {
+        color: var(--mint);
+      }
+      .card svg {
+        position: absolute;
+        right: 23px;
+        top: 22px;
+        width: 53px;
+        height: 53px;
+      }
+      h3 {
+        font-size: 21px;
+        line-height: 1.45;
+        margin: 32px 0 8px;
+      }
+      .card p {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 0 0 22px;
+        min-height: 3.2em;
+      }
+      .card b {
+        font-size: 15px;
+        color: var(--mint);
+      }
+      .notes {
+        margin: 24px 0 40px;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.9;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 30px;
+        padding: 22px 0 37px;
+      }
+      footer a:last-child {
+        margin-left: auto;
+      }
+      @media (max-width: 1090px) {
+        .theater {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 4px;
+        }
+        nav h2 {
+          display: none;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .card {
+          padding: 19px;
+        }
+        .card svg {
+          width: 39px;
+          height: 39px;
+          right: 18px;
+          top: 17px;
+        }
+        h3 {
+          font-size: 18px;
+        }
+        .grid {
+          gap: 11px;
+        }
+      }
+      @media (max-width: 790px) {
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 17px;
+          margin: 22px 0;
+        }
+        .try {
+          padding: 11px 18px;
+          font-size: 15px;
+        }
+        .links a:first-child {
+          display: none;
+        }
+        .mark {
+          font-size: 15px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .card p {
+          min-height: 0;
+          margin-bottom: 12px;
+        }
+        h3 {
+          margin-top: 14px;
+          font-size: 20px;
+        }
+        .section {
+          margin: 35px 0 16px;
+        }
+        .section h2 {
+          font-size: 20px;
+        }
+        nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .theater {
+          gap: 12px;
+        }
+        .meta {
+          margin-top: 12px;
+          gap: 10px 18px;
+          font-size: 13px;
+        }
+        .meta span {
+          flex-basis: 100%;
+        }
+        header {
+          height: 62px;
+        }
+        .mark small {
+          font-size: 12px;
+        }
+        .card svg {
+          width: 45px;
+          height: 45px;
+        }
+        footer a:last-child {
+          margin: 0;
+        }
+        footer {
+          gap: 10px 15px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 540px) {
+        .theater {
+          display: flex;
+          flex-direction: column;
+        }
+        .hero p {
+          line-height: 1.65;
+        }
+        .try {
+          width: 100%;
+        }
+        .links {
+          font-size: 13px;
+        }
+        .mark small {
+          display: none;
+        }
+        nav {
+          padding: 7px;
+          gap: 1px;
+        }
+        button {
+          font-size: 13px;
+          gap: 7px;
+          padding: 7px 6px;
+          min-height: 40px;
+        }
+        button[aria-current]::after {
+          content: none;
+        }
+        button span,
+        .tag {
+          font-size: 11px;
+        }
+        .section a {
+          font-size: 13px;
+        }
+        body {
+          width: 92vw;
+        }
+        video {
+          border-radius: 11px;
+        }
+        .notes {
+          font-size: 13px;
+        }
+        .logo {
+          transform: scale(0.85);
+          margin-right: 11px;
+        }
+      }
+      @media (max-width: 375px) {
+        button {
+          display: grid;
+          gap: 1px;
+        }
+        .section {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="mark">
+        <i class="logo" aria-hidden="true"></i>STENCIL REVIEW <small>v0.4.0</small>
+      </div>
+      <div class="links">
+        <a href="https://github.com/Waystom/pcb-stencil-review#用图形界面导入自己的设计"
+          >本机运行指南</a
+        ><a href="https://github.com/Waystom/pcb-stencil-review">GitHub 源码 ↗</a>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <h1>PCB 改版钢网开口复核助手</h1>
+          <p>把新旧设计与旧钢网制作稿放在一起，分清本次改动和历史调整。</p>
+        </div>
+        <a class="try" href="./demo.html#layers"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" /></svg
+          >打开分层复核 ↗</a
+        >
+      </div>
+      <div class="theater">
+        <video
+          controls
+          playsinline
+          poster="./cover.jpg?v=040"
+          preload="metadata"
+          aria-label="PCB 改版钢网开口复核助手演示视频"
+          aria-describedby="description"
+        >
+          <source src="./demo.mp4?v=040" type="video/mp4" />
+          <a href="./demo.mp4">直接观看 MP4</a>
+        </video>
+        <nav aria-label="视频章节">
+          <h2>跳到章节 <span class="time" id="clock">00:00 / 01:36</span></h2>
+          <button data-sec="0" aria-current="true"><span>00:00</span>旧钢网还能用吗</button>
+          <button data-sec="8"><span>00:08</span>导入两版工程</button>
+          <button data-sec="19"><span>00:19</span>对齐与定位</button>
+          <button data-sec="25"><span>00:25</span>整窗变四窗</button>
+          <button data-sec="39"><span>00:39</span>核对历史缩窗</button>
+          <button data-sec="53"><span>00:53</span>复核与交付</button>
+          <button data-sec="59"><span>00:59</span>导出单项对照图</button>
+          <button data-sec="65"><span>01:05</span>只改丝印</button>
+          <button data-sec="76"><span>01:16</span>等面积改形</button>
+          <button data-sec="85"><span>01:25</span>基准冲突拦截</button>
+          <button data-sec="91"><span>01:31</span>复用边界与源码</button>
+        </nav>
+      </div>
+      <p id="fallback" hidden role="status">
+        当前浏览器未能播放视频，可下载 MP4 或打开下方的交互报告。
+      </p>
+      <div class="meta" id="description">
+        <span>01:36　·　1080p　·　中文字幕　·　原创器乐配乐</span>
+        <a href="./demo.mp4?v=040" download="stencil-review-0.4.0.mp4">下载 MP4 ↓</a>
+        <a href="./demo.html#proof">查看对照图</a>
+        <a href="https://github.com/Waystom/pcb-stencil-review/blob/main/docs/validation.md"
+          >验收记录 ↗</a
+        >
+      </div>
+      <section>
+        <div class="section">
+          <h2>动手复核三个案例</h2>
+          <a href="https://github.com/Waystom/pcb-stencil-review/tree/main/hardware"
+            >测试板工程与标注 ↗</a
+          >
+        </div>
+        <div class="grid">
+          <a class="card" href="./demo.html#layers">
+            <svg aria-hidden="true" viewBox="0 0 56 56">
+              <rect
+                fill="none"
+                stroke="#ffbf65"
+                stroke-width="2"
+                x="2"
+                y="2"
+                width="52"
+                height="52"
+                rx="2"
+              />
+              <path fill="#72f1c6" d="M5 5h21v21H5zM30 5h21v21H30zM5 30h21v21H5zM30 30h21v21H30z" />
+            </svg>
+            <span class="tag">01　/　A → B</span>
+            <h3>一整窗拆成四小窗</h3>
+            <p>U1.11 的开口面积减少 26.975%。旋转分层图，再拖动拉帘，看看十字隔桥占了多少位置。</p>
+            <b>旋转查看 U1.11 ↗</b></a
+          >
+          <a class="card" href="./silk.html#layers-production">
+            <svg aria-hidden="true" viewBox="0 0 56 56">
+              <rect x="2" y="2" width="52" height="52" fill="#72f1c6" rx="2" />
+              <rect
+                x="7"
+                y="7"
+                width="42"
+                height="42"
+                fill="#344e55"
+                stroke="#ffc06b"
+                stroke-dasharray="4 2"
+                stroke-width="2"
+              />
+            </svg>
+            <span class="tag">02　/　A → S</span>
+            <h3>只改丝印，仍有两处要核对</h3>
+            <p>
+              两版设计的 21 个开口完全重合。拿模拟制作稿和 S 版比，R1.1 与 U1.11 合计少开 5.7431
+              mm²。
+            </p>
+            <b>查看制作稿差异 ↗</b></a
+          >
+          <a class="card" href="./geometry.html#proof=TP3.1">
+            <svg aria-hidden="true" viewBox="0 0 56 56">
+              <path fill="#ffbf65" d="M1 28 14.5 4.62H41.5L55 28 41.5 51.38H14.5Z" />
+              <path fill="#72f1c6" d="M28 1 51.38 14.5V41.5L28 55 4.62 41.5V14.5Z" />
+              <path
+                fill="#344e55"
+                d="M4.62 21.735 10.89 10.89 21.735 4.62H34.265L45.11 10.89 51.38 21.735V34.265L45.11 45.11 34.265 51.38H21.735L10.89 45.11 4.62 34.265Z"
+              />
+            </svg>
+            <span class="tag">03　/　GERBER</span>
+            <h3>面积相同，轮廓变了</h3>
+            <p>
+              合成样例中，正六边形绕中心转了 30°。两侧各有 1.1658 mm²
+              的独有区域，差集里能看到交错的尖角。
+            </p>
+            <b>打开 TP3.1 对照图 ↗</b></a
+          >
+        </div>
+      </section>
+      <p class="notes">
+        视频保留 v0.3 的实际操作片段，缩短了等待时间。v0.4 的分层和拉帘画面由测试板开口数据渲染。<br />交互报告可离线保存。网页仅展示样例，自己的工程在本机导入。制作稿为模拟数据，尚未打样。钢网能否复用须由工艺人员确认。
+      </p>
+    </main>
+    <footer>
+      <span>Waystom　/　工具生态赛道</span
+      ><a href="https://github.com/Waystom/pcb-stencil-review/blob/main/LICENSE">Apache-2.0</a
+      ><a href="https://oshwhub.com/activities/ai-hardware-tool-ecosystem"
+        >#嘉立创EDA AI生态热身赛</a
+      >
+    </footer>
+    <script>
+      const video = document.querySelector('video');
+      const chapters = Array.from(document.querySelectorAll('[data-sec]'));
+      const fallback = document.getElementById('fallback');
+      const clock = document.getElementById('clock');
+      let current = 0;
+      function highlight() {
+        const sec = Math.floor(video.currentTime);
+        clock.textContent =
+          [Math.floor(sec / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':') +
+          ' / 01:36';
+        const next = chapters.filter((b) => Number(b.dataset.sec) <= sec).length - 1;
+        if (next < 0 || next === current) return;
+        chapters[current].removeAttribute('aria-current');
+        chapters[next].setAttribute('aria-current', 'true');
+        current = next;
+      }
+      const source = video.querySelector('source');
+      let localCopy,
+        request = 0;
+      const metadata = () =>
+        new Promise((resolve, reject) => {
+          const controller = new AbortController();
+          const options = { once: true, signal: controller.signal };
+          const done = (cb) => () => {
+            controller.abort();
+            cb();
+          };
+          video.addEventListener('loadedmetadata', done(resolve), options);
+          video.addEventListener('error', done(reject), options);
+          source.addEventListener('error', done(reject), options);
+        });
+      // A plain static server may ignore byte ranges. Use one seekable copy only
+      // when the viewer asks for a chapter beyond the available media range.
+      async function seekableCopy() {
+        const res = await fetch(source.src, { mode: 'same-origin' });
+        if (!res.ok) throw Error('无法读取演示片');
+        const url = URL.createObjectURL(await res.blob());
+        const loaded = metadata();
+        video.src = url;
+        // Keep the URL valid for subsequent seeks until this document is unloaded.
+        await loaded;
+      }
+      async function jump(seconds) {
+        const ticket = ++request;
+        if (video.getBoundingClientRect().top < 0) video.scrollIntoView({ block: 'start' });
+        try {
+          if (!video.readyState && !video.error) {
+            const loaded = metadata();
+            if (!video.networkState || video.networkState === 1) video.load();
+            await loaded;
+          }
+          if (ticket !== request) return;
+          const range = video.seekable;
+          if (
+            seconds &&
+            location.protocol !== 'file:' &&
+            (!range.length || range.end(range.length - 1) < seconds)
+          ) {
+            localCopy ??= seekableCopy().catch((error) => {
+              localCopy = null;
+              throw error;
+            });
+          }
+          if (localCopy) await localCopy;
+          if (ticket !== request) return;
+          video.currentTime = seconds;
+          await video.play();
+        } catch (error) {
+          if (ticket === request && error?.name !== 'AbortError') fallback.hidden = false;
+        }
+      }
+      for (const b of chapters) b.addEventListener('click', () => jump(Number(b.dataset.sec)));
+      video.addEventListener('timeupdate', highlight);
+      video.addEventListener('playing', () => (fallback.hidden = true));
+      for (const el of [video, video.querySelector('source')])
+        el.addEventListener('error', () => (fallback.hidden = false));
+    </script>
+  </body>
 </html>
